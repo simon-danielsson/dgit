@@ -52,7 +52,7 @@ bool execCreateNewBareRepo(config.Config config) {
     if (x.status == 0) {
         writeln("A new (--bare) remote '", remoteDirName, "' was created at address '", config.getAddr(), "'!");
         writeln("\nPush to your new remote:");
-        writefln("git remote set-url origin %s:%s", config.getAddr(), remoteDirName);
+        writefln("git remote add origin %s:%s", config.getAddr(), remoteDirName);
         writeln("git branch -M main");
         writeln("git push -u origin main");
         return true;
