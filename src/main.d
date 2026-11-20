@@ -5,7 +5,7 @@ int main() {
     Args args = new Args();
 
     if (!args.argsProvided()) {
-        msg.err("no arguments were provided!");
+        msgErr("no arguments were provided!");
         return 1;
     }
 
@@ -18,7 +18,7 @@ int main() {
                 return 1;
             }
         }
-        msg.err("illegal argument '", current, "' - run 'dgit help' if you're feeling lost!");
+        msgErr("illegal argument '", current, "' - run 'dgit help' if you're feeling lost!");
         return 1;
     }
 

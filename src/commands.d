@@ -1,15 +1,46 @@
 module commands;
 
 import std.stdio, std.string;
-import msg, args, env, io;
+import msg, args, env, io, exec, config;
 
 // TODO: validate address and directory with some new functions in exec.d
 bool cmdConfig(string[] _) {
-    string input = userInput("SSH address");
-    writefln("Your new address: '%s'", input);
-    input = userInput("Dest. dir. for repos at SSH address (leave blank to use `$HOME`)");
+    Config config = new Config();
+    bool addrIsValid = false, destIsValid = false;
+    string input;
 
-    writefln("Root dir: '%s'", input);
+    {
+        while (!addrIsValid) {
+            input = userInput("SSH address");
+            if (execIsValidAddr(input))
+                addrIsValid = true, config.setAddr(input);
+            else
+                msgErr("address '", input, "' failed to validate - please try again...");
+        }
+        msgInfo("address exists and is valid!");
+
+        while (!destIsValid) {
+            input = userInput("Dest. dir. for repos at SSH address (leave blank for user root)");
+            if (execIsValidDir(config.getAddr(), input))
+                destIsValid = true, config.setRoot(input);
+            else
+                msgErr("directory '", input, "' does not exist - please try again...");
+        }
+        msgInfo("directory exists and is valid!");
+    }
+
+    config.saveFile();
+
+    writeln(config.getPath());
+
+    return true;
+}
+
+bool cmdList(string[] _) {
+    Config config = new Config();
+    if (!config.loadFile())
+        return false;
+    writeln(config.toString());
     return true;
 }
 
@@ -32,7 +63,7 @@ bool cmdVersion(string[] _) {
 }
 
 bool cmdNotImpl(string[] _) {
-    msg.err("this is not yet implemented");
+    msgErr("this is not yet implemented");
     return false;
 }
 
@@ -49,6 +80,6 @@ const Cmd[] COMMANDS = [
     Cmd("version", "-v", null, "Display version information.", &cmdVersion),
     Cmd("config", "conf", null, "Configure program settings.", &cmdConfig),
     Cmd("new", null, null, "Create a new (--bare) remote on server for repo in current folder.", &cmdNotImpl),
-    Cmd("list", "ls", "[id]", "List all repos or get a repo overview by providing an ID.", &cmdNotImpl),
+    Cmd("list", "ls", "[id]", "List all repos or get a repo overview by providing an ID.", &cmdList),
     Cmd("remove", "rm", "<id>", "Remove a remote from the server by ID.", &cmdNotImpl),
 ];

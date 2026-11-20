@@ -2,12 +2,12 @@ module msg;
 
 import std.stdio, std.conv : text;
 
-void err(Args...)(Args args) {
+void msgErr(Args...)(Args args) {
     string msg = text(args);
     stderr.writefln("Error: %s", text(msg));
 }
 
-void info(Args...)(Args args) {
+void msgInfo(Args...)(Args args) {
     string msg = text(args);
     stderr.writefln("Info: %s", text(msg));
 }
