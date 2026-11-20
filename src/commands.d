@@ -3,7 +3,14 @@ module commands;
 import std.stdio, std.string;
 import msg, args, env, io, exec, config;
 
-// TODO: validate address and directory with some new functions in exec.d
+bool cmdList(string[] _) {
+    Config config = new Config();
+    if (!config.loadFile())
+        return false;
+    writeln(config.toString());
+    return true;
+}
+
 bool cmdConfig(string[] _) {
     Config config = new Config();
     bool addrIsValid = false, destIsValid = false;
@@ -29,19 +36,7 @@ bool cmdConfig(string[] _) {
         msgInfo("directory exists and is valid!");
     }
 
-    config.saveFile();
-
-    writeln(config.getPath());
-
-    return true;
-}
-
-bool cmdList(string[] _) {
-    Config config = new Config();
-    if (!config.loadFile())
-        return false;
-    writeln(config.toString());
-    return true;
+    return config.saveFile();
 }
 
 bool cmdHelp(string[] _) {

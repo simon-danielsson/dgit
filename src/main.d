@@ -1,5 +1,5 @@
 import std.stdio, std.string;
-import msg, args, commands;
+import msg, args, commands, env;
 
 int main() {
     Args args = new Args();
@@ -18,7 +18,7 @@ int main() {
                 return 1;
             }
         }
-        msgErr("illegal argument '", current, "' - run 'dgit help' if you're feeling lost!");
+        msgErr("illegal argument '", current, "' - run '", Env.name, " help' if you're feeling lost!");
         return 1;
     }
 

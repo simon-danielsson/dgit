@@ -17,15 +17,21 @@ compilation_flags_constant=(
 
 compilation_flags_debug=(
     "-d-debug"
+    "-fsanitize=address"
+    "--d-version=debug"
 )
 
 compilation_flags_release=(
     "-O3"
+    "--release"
+    "--d-version=release"
 )
 
 compilation_flags_test=(
     "--unittest"
     "--main"
+    "-fsanitize=address"
+    "--d-version=test"
 )
 
 PROJ_NAME="$(basename "$(pwd)")"

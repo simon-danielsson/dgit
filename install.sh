@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+
+DIR_ROOT="$(dirname "$(readlink -f "$0")")"; cd "$DIR_ROOT"
+
+if [ ! -d "$HOME/.local/bin" ]; then
+    mkdir -p $HOME/.local/bin && \
+        printf "Info: a new folder '\$HOME/.local/bin' was created.\n" \
+        printf "Be sure to add it to your bin path (see README.md).\n"
+fi
+
+# put this in your .bashrc permanently if you have not already
+export PATH="$HOME/.local/bin:$PATH"
+
+BIN_DIR="bin"
+BIN_LATEST=""
+
+case "$(uname -s)" in
+    Darwin)
+        BIN_LATEST=$(find "$BIN_DIR" -maxdepth 1 -type f -exec stat -f '%m %N' {} + \
+                 | sort -rn | head -n1 | cut -d' ' -f2-)
+        ;;
+    *)
+        # GNU find (Linux)
+        BIN_LATEST=$(find "$BIN_DIR" -maxdepth 1 -type f -printf '%T@ %p\n' \
+                 | sort -rn | head -n1 | cut -d' ' -f2-)
+        ;;
+esac
+
+./build.sh release -n -v
+
+cp $BIN_LATEST $HOME/.local/bin/dgit

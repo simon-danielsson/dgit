@@ -14,22 +14,20 @@ class Config {
 
     this() {
         _path = format("%s/.%s.storage", homeDir(), Env.name);
-        _RESET_CONF = format("run command '", Env.name, " config' to reset.");
+        _RESET_CONF = format("run command '%s config' to reset.", Env.name);
     }
 
 private:
     bool validate() {
-        bool addrValid = true;
-        bool rootValid = true;
         if (!execIsValidAddr(this._sshAddress)) {
             msgErr("address '", this._sshAddress, "' failed to validate - ", this._RESET_CONF);
-            addrValid = false;
+            return false;
         }
         if (!execIsValidDir(this._sshAddress, this._sshRoot)) {
-            msgErr("directory '", this._sshRoot, "' does not exist - ", this._RESET_CONF);
-            rootValid = false;
+            msgErr("root dir '", this._sshRoot, "' does not exist - ", this._RESET_CONF);
+            return false;
         }
-        return (addrValid && rootValid);
+        return true;
     }
 
 public:
@@ -55,9 +53,15 @@ public:
     }
 
     bool saveFile() {
-        File f = File(this._path, "w");
-        f.writefln("%s|%s", this._sshAddress, this._sshRoot);
-        return true;
+        try {
+            File f = File(this._path, "w");
+            f.writefln("%s|%s", this._sshAddress, this._sshRoot);
+            msgInfo("new configuration was saved to ", this._path);
+            return true;
+        } catch (FileException) {
+            msgErr("failed to save config to disk");
+            return false;
+        }
     }
 
     bool loadFile() {
