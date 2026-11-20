@@ -9,5 +9,5 @@ void msgErr(Args...)(Args args) {
 
 void msgInfo(Args...)(Args args) {
     string msg = text(args);
-    stderr.writefln("Info: %s", text(msg));
+    writefln("Info: %s", text(msg));
 }

@@ -11,6 +11,13 @@ bool cmdList(string[] _) {
     return true;
 }
 
+bool cmdNew(string[] _) {
+    Config config = new Config();
+    if (!config.loadFile())
+        return false;
+    return execCreateNewBareRepo(config);
+}
+
 bool cmdConfig(string[] _) {
     Config config = new Config();
     bool addrIsValid = false, destIsValid = false;
@@ -74,7 +81,7 @@ const Cmd[] COMMANDS = [
     Cmd("help", "-h", null, "Display available commands and general information.", &cmdHelp),
     Cmd("version", "-v", null, "Display version information.", &cmdVersion),
     Cmd("config", "conf", null, "Configure program settings.", &cmdConfig),
-    Cmd("new", null, null, "Create a new (--bare) remote on server for repo in current folder.", &cmdNotImpl),
+    Cmd("new", null, null, "Create a new (--bare) remote on server for repo in current folder.", &cmdNew),
     Cmd("list", "ls", "[id]", "List all repos or get a repo overview by providing an ID.", &cmdList),
     Cmd("remove", "rm", "<id>", "Remove a remote from the server by ID.", &cmdNotImpl),
 ];

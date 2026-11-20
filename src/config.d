@@ -18,7 +18,7 @@ class Config {
     }
 
 private:
-    bool validate() {
+    bool validate() const {
         if (!execIsValidAddr(this._sshAddress)) {
             msgErr("address '", this._sshAddress, "' failed to validate - ", this._RESET_CONF);
             return false;
@@ -32,25 +32,31 @@ private:
 
 public:
 
-    string getPath() {
-        return this._path;
-    }
+    // setters
 
     void setAddr(string addr) {
         this._sshAddress = addr;
-    }
-
-    string getAddr() {
-        return this._sshAddress;
     }
 
     void setRoot(string rootDir) {
         this._sshRoot = rootDir;
     }
 
-    string getRoot() {
+    // getters
+
+    string getPath() const {
+        return this._path;
+    }
+
+    string getAddr() const {
+        return this._sshAddress;
+    }
+
+    string getRoot() const {
         return this._sshRoot;
     }
+
+    // other
 
     bool saveFile() {
         try {
@@ -88,10 +94,9 @@ public:
         return validate();
     }
 
-    override string toString() {
+    override string toString() const {
         return format("<addr: '%s'> <root: '%s'>", this._sshAddress,
             this._sshRoot);
-
     }
 
 }
