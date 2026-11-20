@@ -1,10 +1,12 @@
 module config;
 
+import io, std.stdio, std.string, std.file, msg, exec, env;
+import std.format : FormatException;
+
 class Config {
-    import io, std.stdio, std.string, std.file, msg, exec, env;
-    import std.format : FormatException;
 
     private {
+        immutable string _RESET_CONF;
         string _path;
         string _sshAddress;
         string _sshRoot;
@@ -12,6 +14,7 @@ class Config {
 
     this() {
         _path = format("%s/.%s.storage", homeDir(), Env.name);
+        _RESET_CONF = format("run command '", Env.name, " config' to reset.");
     }
 
 private:
@@ -19,11 +22,11 @@ private:
         bool addrValid = true;
         bool rootValid = true;
         if (!execIsValidAddr(this._sshAddress)) {
-            msgErr("address '", this._sshAddress, "' failed to validate - please try again...");
+            msgErr("address '", this._sshAddress, "' failed to validate - ", this._RESET_CONF);
             addrValid = false;
         }
         if (!execIsValidDir(this._sshAddress, this._sshRoot)) {
-            msgErr("directory '", this._sshRoot, "' does not exist - please try again...");
+            msgErr("directory '", this._sshRoot, "' does not exist - ", this._RESET_CONF);
             rootValid = false;
         }
         return (addrValid && rootValid);
@@ -47,6 +50,10 @@ public:
         this._sshRoot = rootDir;
     }
 
+    string getRoot() {
+        return this._sshRoot;
+    }
+
     bool saveFile() {
         File f = File(this._path, "w");
         f.writefln("%s|%s", this._sshAddress, this._sshRoot);
@@ -60,7 +67,7 @@ public:
             f.readf!"%s|%s"(a, b);
         } catch (FormatException) {
             msgErr(
-                "storage file is empty or malformed - please run command '", Env.name, " config'.");
+                "storage file is empty or malformed - ", this._RESET_CONF);
             return false;
         }
 

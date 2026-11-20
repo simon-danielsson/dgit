@@ -1,3 +1,4 @@
 /bin
 /references
+/static/*_env_*
 *.o
