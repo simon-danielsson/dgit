@@ -17,7 +17,7 @@ bool cmdList(string[] ids) {
             msgErr("argument '", ids[0], "' failed to parse as a valid integer.");
             return false;
         }
-        writefln("id exists: %d", id);
+        assert(id != -1);
     } else if (ids.length > 1) {
         msgErr("only a single id is allowed.");
         return false;
@@ -59,6 +59,9 @@ bool cmdList(string[] ids) {
     }
 
     // else print the overview of a specific remote if it has the provided id
+
+    writefln("print overview of repo matching this id: %d", id);
+    return true;
 }
 
 bool cmdNew(string[] _) {
