@@ -109,6 +109,7 @@ mkdir -p $BIN_DIR; mkdir -p "static"
 echo "${PROJ_NAME}" > "static/_env_projName.txt"
 echo "${GIT_HASH}" > "static/_env_gitHash.txt"
 echo "${GIT_TAG}" > "static/_env_gitTag.txt"
+echo "${BUILD_TYPE}" > "static/_env_buildType.txt"
 
 # collect source files in /src ------------------------------------------------
 
