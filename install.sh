@@ -20,7 +20,6 @@ case "$(uname -s)" in
                  | sort -rn | head -n1 | cut -d' ' -f2-)
         ;;
     *)
-        # GNU find (Linux)
         BIN_LATEST=$(find "$BIN_DIR" -maxdepth 1 -type f -printf '%T@ %p\n' \
                  | sort -rn | head -n1 | cut -d' ' -f2-)
         ;;
