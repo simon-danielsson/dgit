@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+set -e
+
 DIR_ROOT="$(dirname "$(readlink -f "$0")")"; cd "$DIR_ROOT"
 
 if [ ! -d "$HOME/.local/bin" ]; then
@@ -28,3 +30,5 @@ esac
 ./build.sh release -n -v
 
 cp $BIN_LATEST $HOME/.local/bin/dgit
+
+echo "dgit has been successfully installed!"

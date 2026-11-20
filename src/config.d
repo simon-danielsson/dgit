@@ -65,13 +65,21 @@ public:
     }
 
     bool loadFile() {
-        File f = File(this._path, "r");
+        File f;
+        try {
+            f = File(this._path, "r");
+        } catch (Exception) {
+            msgErr(
+                "storage file could not be opened or found - ", this._RESET_CONF);
+            return false;
+        }
+
         string a, b;
         try {
             f.readf!"%s|%s"(a, b);
         } catch (FormatException) {
             msgErr(
-                "storage file is empty or malformed - ", this._RESET_CONF);
+                "storage file content is empty or malformed - ", this._RESET_CONF);
             return false;
         }
 
