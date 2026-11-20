@@ -5,6 +5,25 @@ import std.process;
 import std.string;
 import msg, config, env, utils;
 
+// find . -maxdepth 1 -name "*.d"
+
+bool execFindRepoPaths(string sshAddr, string rootDir, ref string[] repoPaths) {
+    string repoList;
+    if (rootDir.length == 0)
+        repoList = "find ~ -maxdepth 1 -type d -name \"*.git\"";
+    else
+        repoList = format("`(find %s -maxdepth 1 -type d -name \"*.git\")`", rootDir);
+
+    auto x = execute([
+        "ssh", "-q", "-o", "BatchMode=yes", "-o",
+        "ConnectTimeout=5", sshAddr, repoList
+    ]);
+
+    repoPaths = x[1].split('\n');
+
+    return (x.status == 0);
+}
+
 bool execCreateNewBareRepo(config.Config config) {
     string repoName;
     if (!execGetCurrentGitRepoName(repoName)) {

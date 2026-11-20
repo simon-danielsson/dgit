@@ -7,7 +7,22 @@ bool cmdList(string[] _) {
     Config config = new Config();
     if (!config.loadFile())
         return false;
-    writeln(config.toString());
+
+    string[] repoPaths;
+
+    if (!execFindRepoPaths(config.getAddr(), config.getRoot(), repoPaths)) {
+        msgErr("unexpected error occured during search.");
+        return false;
+    }
+
+    if (repoPaths.length == 0) {
+        msgErr("no repositories where found!");
+        return false;
+    }
+
+    foreach (string s; repoPaths)
+        writeln(s);
+
     return true;
 }
 
