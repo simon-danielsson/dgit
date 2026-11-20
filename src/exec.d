@@ -12,17 +12,10 @@ bool execCreateNewBareRepo(config.Config config) {
         return false;
     }
 
-    string remoteDirName;
-    {
-        if (config.getRoot().length == 0)
-            remoteDirName = format("%s.git", repoName);
-        else
-            remoteDirName = format("%s/%s.git", config.getRoot(), repoName);
-
-    }
+    string remoteDirName = (config.getRoot().length == 0) ?
+        format("%s.git", repoName) : format("%s/%s.git", config.getRoot(), repoName);
 
     string shCmd = format("mkdir %s && ", remoteDirName);
-
     shCmd ~= format("cd %s && ", remoteDirName);
     shCmd ~= "git init --bare";
 
@@ -33,15 +26,16 @@ bool execCreateNewBareRepo(config.Config config) {
 
     string sout = x[1];
 
-    if (sout.contains("exist"))
+    if (sout.contains("exist")) {
         msgErr("remote '", remoteDirName, "' already exists at address '", config.getAddr(), "'.");
+        return false;
+    }
     if (x.status == 0) {
         writeln("A new (--bare) remote '", remoteDirName, "' was created at address '", config.getAddr(), "'!");
-        writeln("\nPush your repository from the command line:");
-        writefln("git remote add origin %s:%s", config.getAddr(), remoteDirName);
+        writeln("\nPush to your new remote:");
+        writefln("git remote set-url origin %s:%s", config.getAddr(), remoteDirName);
         writeln("git branch -M main");
         writeln("git push -u origin main");
-
         return true;
     }
     msgErr("an unknown error occured.");
