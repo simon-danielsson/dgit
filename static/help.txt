@@ -1,8 +1,12 @@
-Dgit - A simple CLI frontend for a self-hosted git server using SSH.
-Built for people that want a low-friction solution to organizing and
-keeping track of repositories on their git server.
-Simon Danielsson <contact@simondanielsson.se>
-https://github.com/simon-danielsson/mygit
+Dgit is a simple CLI git-server frontend; an opinionated and low-friction
+solution for managing repositories on your self-hosted git-server.
+Written in the D programming language.
+
+Author: Simon Danielsson <contact@simondanielsson.se>
+Mirror: https://github.com/simon-danielsson/dgit
+License: MIT
+
+-------------------------------------------------------------------------------
 
 USAGE:
 dgit <command> [id]

@@ -18,7 +18,7 @@ int main() {
                 return 1;
             }
         }
-        msg.err("illegal argument '", current, "' - run 'mdk help' if you're feeling lost!");
+        msg.err("illegal argument '", current, "' - run 'dgit help' if you're feeling lost!");
         return 1;
     }
 
