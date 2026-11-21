@@ -6,8 +6,8 @@ import std.conv;
 import std.typecons;
 import std.conv : ConvException;
 
-// TODO: implement -f flag "ls: Fuzzy filter by repo name."
-// TODO. implement -r flag "ls: Reverse sorting order (list is always sorted by latest commit)."
+// TODO: parse arguments for flags and search term
+// and then pass those into repoList.sortList();
 
 bool cmdList(string[] ids) {
     // handle ID parsing
