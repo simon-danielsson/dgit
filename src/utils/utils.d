@@ -1,7 +1,7 @@
 module utils;
 
 import std.string, std.stdio;
-import std.datetime : DateTime, DateTimeException;
+import std.datetime : DateTime, SysTime;
 
 /// get last element after splitting by delim
 string splitLast(string s, char delim) {
@@ -16,11 +16,10 @@ bool contains(string bigS, string smallS) {
 /// `2026-11-20T21:11:43+01:00`
 /// Returns: false if parse failure
 bool parseGitDate(string gitDate, ref DateTime dtBuf) {
-    DateTime dt;
     try {
-        dt = DateTime.fromISOExtString(gitDate);
-    } catch (DateTimeException) {
+        dtBuf = cast(DateTime) SysTime.fromISOExtString(gitDate);
+        return true;
+    } catch (Exception) {
         return false;
     }
-    return true;
 }

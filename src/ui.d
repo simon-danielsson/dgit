@@ -1,5 +1,8 @@
 module ui;
 
+import std.string;
+import std.datetime.date : DateTime;
+
 static const string[string] ansiColor = [
     "reset": "\x1b[0m",
     "bold": "\x1b[1m",
@@ -12,4 +15,10 @@ static const string[string] ansiColor = [
 
 string color(string key) {
     return (key in ansiColor) ? ansiColor[key] : null;
+}
+
+string formatDateTime(DateTime dt) {
+    return format("%s %02d %d, %02d:%02d",
+        dt.month(), dt.day(), dt.year(), dt.hour(),
+        dt.minute()).capitalize();
 }

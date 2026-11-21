@@ -5,7 +5,15 @@ import std.process;
 import std.string;
 import msg, config, env, utils;
 
-// find . -maxdepth 1 -name "*.d"
+/// generic execSshcmd
+bool execSsh(string sshAddr, const string[] arguments, ref string stdoutBuf) {
+    auto x = execute([
+        "ssh", "-q", "-o", "BatchMode=yes", "-o",
+        "ConnectTimeout=5", sshAddr
+    ] ~ arguments);
+    stdoutBuf = x[1];
+    return (x.status == 0);
+}
 
 bool execFindRepoPaths(string sshAddr, string rootDir, ref string[] repoPaths) {
     string repoList;
