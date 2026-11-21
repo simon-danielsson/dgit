@@ -6,25 +6,59 @@ import std.conv;
 import std.typecons;
 import std.conv : ConvException;
 
-// TODO: parse arguments for flags and search term
-// and then pass those into repoList.sortList();
+/// helper. This function is not particularly pretty but it works for now
+///See_Also: cmdList(string[] args)
+bool handleArgsCmdList(string[] args, ref string searchStrBuf, ref bool reverse,
+    ref int id) {
+    id = -1, searchStrBuf = null, reverse = false;
+    bool afterSearchFlag = false;
 
-bool cmdList(string[] ids) {
-    // handle ID parsing
+    foreach (size_t idx, arg; args) {
+        arg = arg.strip();
+        if (afterSearchFlag) {
+            searchStrBuf = arg;
+            afterSearchFlag = false;
+            continue;
+        }
 
-    int id = -1;
-    if (ids.length == 1) {
+        if (arg.startsWith('-')) {
+            if (arg.contains("s")) {
+                afterSearchFlag = true;
+            } else if (arg.contains("r")) {
+                reverse = true;
+            } else {
+                msgErr("illegal flag '", arg, "'.");
+                return false;
+            }
+            continue;
+        }
+
         try {
-            id = to!int(ids[0]);
+            id = to!int(arg);
         } catch (ConvException) {
-            msgErr("argument '", ids[0], "' failed to parse as a valid integer.");
+            msgErr("expected to recieve a valid id but received '", arg, "'.");
             return false;
         }
-        assert(id != -1);
-    } else if (ids.length > 1) {
-        msgErr("only a single id is allowed.");
+    }
+
+    // if '-s' flag was provided without a filter str
+    if (afterSearchFlag) {
+        msgErr("expected to recieve a string after flag '-s'.");
         return false;
     }
+
+    return true;
+}
+
+bool cmdList(string[] args) {
+
+    // parse arguments
+
+    int id;
+    string searchStr;
+    bool reverseSort;
+    if (!handleArgsCmdList(args, searchStr, reverseSort, id))
+        return false;
 
     // retrieve list of repo paths
 
@@ -43,10 +77,9 @@ bool cmdList(string[] ids) {
         return false;
     }
 
-    // TODO: collect info about all repoes into repo objects
     RepoList repoList = new RepoList(repoPaths, config.getAddr());
 
-    repoList.sortList();
+    repoList.sortSelf(reverseSort, searchStr);
 
     // if id == -1 that means that no arguments were added after 'ls', meaning
     // that an overview should be printed
@@ -56,7 +89,6 @@ bool cmdList(string[] ids) {
     }
 
     // else print the overview of a specific remote if it has the provided id
-
     writefln("print overview of repo matching this id: %d", id);
     return true;
 }
@@ -148,7 +180,7 @@ const Cmd[] COMMANDS = [
 
     Cmd("list", "ls", "[id]", "List all repos or get a repo overview by providing an ID.",
         &cmdList, [
-        tuple("-f", "<name>", "ls: Fuzzy filter by both repo name and README.md content (if it exists)."),
+        tuple("-s", "<name>", "ls: Fuzzy search by both repo name and README.md content (if it exists)."),
         tuple("-r", "", "ls: Reverse sorting order (list is always sorted by latest commit).")
     ]),
 

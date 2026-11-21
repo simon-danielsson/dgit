@@ -4,7 +4,9 @@ import std.stdio;
 import std.string;
 import std.array;
 import utils, ui, exec;
+import std.algorithm;
 import std.algorithm.sorting;
+import std.algorithm.mutation;
 import std.datetime : SysTime;
 
 class RepoList {
@@ -14,29 +16,30 @@ class RepoList {
 
     this(string[] repoPaths, string sshAddr) {
         foreach (string p; repoPaths) {
-            if (p.length < 1)
-                continue;
-            this._repos ~= new Repo(p, sshAddr);
+            if (p.length > 1)
+                this._repos ~= new Repo(p, sshAddr);
         }
     }
 
 public:
-    void sortList(bool reverse = false, string filter = null) {
-        if (this._repos.length < 1)
+
+    void sortSelf(bool reverse, string search) {
+        if (this._repos.empty)
             return;
 
-        if (filter != null) {
-            // TODO: fuzzy search logic
+        if (search != null) {
+            this._repos = this._repos
+                .filter!(r => contains(r._name ~ r._readmeContent, search))
+                .array;
         }
 
-        alias sortLatestCommit = (a, b) => a._dateLatestCommitUnix <
-            b._dateLatestCommitUnix;
-        alias sortReverse = (a, b) => a._dateLatestCommitUnix >
-            b._dateLatestCommitUnix;
-
         if (reverse) {
+            alias sortReverse =
+                (a, b) => a._dateLatestCommitUnix > b._dateLatestCommitUnix;
             this._repos.sort!(sortReverse);
         } else {
+            alias sortLatestCommit =
+                (a, b) => a._dateLatestCommitUnix < b._dateLatestCommitUnix;
             this._repos.sort!(sortLatestCommit);
         }
 
