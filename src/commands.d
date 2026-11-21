@@ -46,6 +46,8 @@ bool cmdList(string[] ids) {
     // TODO: collect info about all repoes into repo objects
     RepoList repoList = new RepoList(repoPaths, config.getAddr());
 
+    repoList.sortList();
+
     // if id == -1 that means that no arguments were added after 'ls', meaning
     // that an overview should be printed
     if (id == -1) {
