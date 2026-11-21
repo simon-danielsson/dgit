@@ -1,7 +1,7 @@
 module commands;
 
 import std.stdio, std.string;
-import msg, args, env, io, exec, config, utils;
+import msg, args, env, io, exec, config, utils, repo;
 import std.conv;
 import std.typecons;
 import std.conv : ConvException;
@@ -44,20 +44,12 @@ bool cmdList(string[] ids) {
     }
 
     // TODO: collect info about all repoes into repo objects
+    RepoList repoList = new RepoList(repoPaths);
 
     // if id == -1 that means that no arguments were added after 'ls', meaning
     // that an overview should be printed
     if (id == -1) {
-        writefln("Config path: %s", config.getPath());
-        writef("Remote root: %s", config.getAddr());
-        if (config.getRoot().length > 0)
-            writef(":%s", config.getRoot());
-        write("\n\n");
-        writefln("%-5s%s", "Id", "Repo");
-        for (int i = 0; i < repoPaths.length; i++) {
-            if (repoPaths[i].length > 0)
-                writefln("%-5d%s", i, repoPaths[i].splitLast('/'));
-        }
+        repoList.print();
         return true;
     }
 
