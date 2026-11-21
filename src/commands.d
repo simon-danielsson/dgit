@@ -1,12 +1,15 @@
 module commands;
 
 import std.stdio, std.string;
-import msg, args, env, io, exec, config;
+import msg, args, env, io, exec, config, utils;
 import std.conv;
+import std.typecons;
 import std.conv : ConvException;
 
-bool cmdList(string[] ids) {
+// TODO: implement -f flag "ls: Fuzzy filter by repo name."
+// TODO. implement -r flag "ls: Reverse sorting order (list is always sorted by latest commit)."
 
+bool cmdList(string[] ids) {
     // handle ID parsing
 
     int id = -1;
@@ -40,7 +43,7 @@ bool cmdList(string[] ids) {
         return false;
     }
 
-    // TODO: create repo objects and list them
+    // TODO: collect info about all repoes into repo objects
 
     // if id == -1 that means that no arguments were added after 'ls', meaning
     // that an overview should be printed
@@ -53,7 +56,7 @@ bool cmdList(string[] ids) {
         writefln("%-5s%s", "Id", "Repo");
         for (int i = 0; i < repoPaths.length; i++) {
             if (repoPaths[i].length > 0)
-                writefln("%-5d%s", i, repoPaths[i]);
+                writefln("%-5d%s", i, repoPaths[i].splitLast('/'));
         }
         return true;
     }
@@ -102,12 +105,19 @@ bool cmdConfig(string[] _) {
 bool cmdHelp(string[] _) {
     string content = import("help.txt");
     writeln(strip(content));
+    writeln();
     foreach (Cmd c; COMMANDS) {
         string name = (c.nameAlt != null) ?
             format("%s, %s", c.name, c.nameAlt) : c.name;
         string arg = (c.arguments != null) ?
             format("%s", c.arguments) : "";
         writefln("%-16s%-10s%-8s", name, arg, c.descr);
+        if (c.subflags.length > 0) {
+            foreach (Tuple!(string, string, string) flags; c.subflags) {
+                writefln("%-16s%-10s%-8s", flags[0], flags[1], flags[2]);
+            }
+        }
+        writeln();
     }
     return true;
 }
@@ -128,13 +138,25 @@ struct Cmd {
     immutable string arguments;
     immutable string descr;
     immutable bool function(string[]) cmd;
+    immutable Tuple!(string, string, string)[] subflags;
 }
 
 const Cmd[] COMMANDS = [
-    Cmd("help", "-h", null, "Display available commands and general information.", &cmdHelp),
-    Cmd("version", "-v", null, "Display version information.", &cmdVersion),
-    Cmd("config", "conf", null, "Configure program settings.", &cmdConfig),
-    Cmd("new", null, null, "Create a new (--bare) remote on server for repo in current folder.", &cmdNew),
-    Cmd("list", "ls", "[id]", "List all repos or get a repo overview by providing an ID.", &cmdList),
+    Cmd("help", "-h", null, "Display available commands and general information.", &cmdHelp, [
+    ]),
+
+    Cmd("version", "-v", null, "Display version information.", &cmdVersion, []),
+
+    Cmd("config", "conf", null, "Configure program settings.", &cmdConfig, []),
+
+    Cmd("new", null, null, "Create a new (--bare) remote on server for repo in current folder.", &cmdNew, [
+    ]),
+
+    Cmd("list", "ls", "[id]", "List all repos or get a repo overview by providing an ID.",
+        &cmdList, [
+        tuple("-f", "<name>", "ls: Fuzzy filter by repo name."),
+        tuple("-r", "", "ls: Reverse sorting order (list is always sorted by latest commit).")
+    ]),
+
     Cmd("remove", "rm", "<id>", "Remove a remote by ID.", &cmdNotImpl),
 ];

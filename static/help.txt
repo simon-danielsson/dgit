@@ -9,6 +9,8 @@ License: MIT
 -------------------------------------------------------------------------------
 
 USAGE:
-dgit <command> [id]
+
+dgit <command> [id|flag]
 
 COMMANDS:
+
