@@ -129,11 +129,14 @@ bool cmdRemove(string[] args) {
 
     RepoList repoList = new RepoList(repoPaths, config.getAddr());
 
-    foreach (int id; ids) {
+    foreach (size_t idx, int id; ids) {
         Repo* repo = repoList.getRepoById(id);
         if (repo is null) {
             msgErr("failed to find a repo with id ", id, ".");
-            return false;
+            if (idx == ids.length)
+                return false;
+            else
+                continue;
         } else {
             string input = userInput(format(
                     "Do you really want to permanently remove the remote of '%s'? (y/n)
