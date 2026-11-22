@@ -55,9 +55,9 @@ public:
 
     void print() {
         void printRow(string[5] fields) {
-            int termW = getTermSize()[1] - 1;
+            int termW = getTermSize()[1];
             int idW = 7;
-            int nameW = 25;
+            int nameW = 20;
             int dateW = 20;
             int descW = 40;
 
