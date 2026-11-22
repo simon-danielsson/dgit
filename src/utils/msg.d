@@ -1,9 +1,8 @@
 module msg;
 
 import std.stdio, std.conv : text;
+import env;
 import std.string;
-
-private static string RESET_CONF = format("run command '%s config' to reset.", Env.name);
 
 enum ErrKind {
     NoReposFound = 1,
@@ -18,6 +17,8 @@ enum ErrKind {
 }
 
 void msgErr(ErrKind kind) {
+    string RESET_CONF = format("run command '%s config' to reset.", Env.name);
+
     string msg;
     switch (kind) {
     case ErrKind.NoReposFound:
