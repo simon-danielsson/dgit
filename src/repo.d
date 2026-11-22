@@ -56,24 +56,32 @@ public:
     void print() {
         void printRow(string[5] fields) {
             int termW = getTermSize()[1];
+
+            string colDiv = "│";
+
             int idW = 7;
-            int nameW = 20;
-            int dateW = 20;
-            int descW = 40;
+            int nameW = 18;
+            int dateW = 18;
+            int descW = 36;
+            int divW = cast(int) fields.length - 1;
 
             write(fields[0].leftJustify(idW));
+            write(colDiv);
 
             string name = concatExcess(fields[1], nameW);
             write(name.leftJustify(nameW));
+            write(colDiv);
 
             write(fields[2].leftJustify(dateW));
+            write(colDiv);
 
             string desc = concatExcess(fields[3], descW);
             write(desc.leftJustify(descW));
+            write(colDiv);
 
-            int pathW = termW - (idW + nameW + dateW + descW);
+            int pathW = termW - (divW + idW + nameW + dateW + descW);
             string path = concatExcess(fields[4], pathW);
-            write(path.rightJustify(pathW));
+            write(path.leftJustify(pathW));
 
             write("\n");
         }
@@ -94,7 +102,7 @@ public:
             string path = format("%s:%s", r.getAddr(), r.getPath());
             string name = r.getName();
             string desc = r.getDescr();
-            string id = format("%-5d%s", r.getId(), "│");
+            string id = format("%-5d", r.getId());
 
             printRow([id, name, lastCommit, desc, path]);
         }
