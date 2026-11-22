@@ -93,6 +93,9 @@ class Repo {
 
         // readme
         {
+            // TODO: it's not always 'main' that's the main branch, so perhaps
+            // I would want to check for which branch is the main one first.
+            // That branch name could then be kept as an attribute
             string stdout;
             string args = format(
                 "git --git-dir=\"%s\" \\
