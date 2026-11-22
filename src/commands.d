@@ -26,7 +26,7 @@ bool parseSubArgs(string[] args, ref string searchStrBuf, ref bool reverse, ref 
             } else if (arg.contains("r")) {
                 reverse = true;
             } else {
-                msgErr("illegal flag '", arg, "'.");
+                writefln("Error[?]: illegal flag '%s'.", arg);
                 return false;
             }
             continue;
@@ -35,14 +35,14 @@ bool parseSubArgs(string[] args, ref string searchStrBuf, ref bool reverse, ref 
         try {
             id = to!int(arg);
         } catch (ConvException) {
-            msgErr("expected to recieve a valid id but received '", arg, "'.");
+            writefln("Error[?]: expected a valid id but received '%s'.", arg);
             return false;
         }
     }
 
     // if '-s' flag was provided without a filter str
     if (afterSearchFlag) {
-        msgErr("expected to recieve a string after flag '-s'.");
+        writefln("Error[?]: expected a valid string after flag '-s'.");
         return false;
     }
 
@@ -68,12 +68,12 @@ bool cmdList(string[] args) {
     string[] repoPaths;
 
     if (!execFindRepoPaths(config.getAddr(), config.getRoot(), repoPaths)) {
-        msgErr("unexpected error occured during search.");
+        msgErr(ErrKind.Unknown);
         return false;
     }
 
     if (repoPaths.length == 0) {
-        msgErr("no repositories were found!");
+        msgErr(ErrKind.NoReposFound);
         return false;
     }
 
@@ -96,7 +96,7 @@ bool cmdRemove(string[] args) {
 
     // parse arguments
     if (args.empty) {
-        msgErr("no id(s) were provided.");
+        msgErr(ErrKind.NoArgumentsProvided);
         return false;
     }
     int[] ids = [];
@@ -105,7 +105,7 @@ bool cmdRemove(string[] args) {
         try {
             ids ~= to!int(arg);
         } catch (ConvException) {
-            msgErr("expected to recieve a valid id but received '", arg, "'.");
+            writefln("Error[?]: expected a valid id but received '%s'.", arg);
             return false;
         }
     }
@@ -119,11 +119,11 @@ bool cmdRemove(string[] args) {
     string[] repoPaths;
 
     if (!execFindRepoPaths(config.getAddr(), config.getRoot(), repoPaths)) {
-        msgErr("unexpected error occured during search.");
+        msgErr(ErrKind.Unknown);
         return false;
     }
     if (repoPaths.length == 0) {
-        msgErr("no repositories were found!");
+        msgErr(ErrKind.NoReposFound);
         return false;
     }
 
@@ -132,7 +132,7 @@ bool cmdRemove(string[] args) {
     foreach (size_t idx, int id; ids) {
         Repo* repo = repoList.getRepoById(id);
         if (repo is null) {
-            msgErr("failed to find a repo with id ", id, ".");
+            msgInfo("failed to find a repo with id ", id, ".");
             if (idx == ids.length)
                 return false;
             else
@@ -149,7 +149,7 @@ Latest commit: %s", repo.getName(),
                 string stdout;
                 if (!execSsh(config.getAddr(), [arguments],
                         stdout)) {
-                    msgErr("failed to remove remote: ", stdout);
+                    writefln("Failed to remove '%s.git'.", repo.getName());
                 } else {
                     writefln("Remote '%s.git' was removed successfully.", repo.getName());
                 }
@@ -178,7 +178,7 @@ bool cmdConfig(string[] _) {
             if (execIsValidAddr(input))
                 addrIsValid = true, config.setAddr(input);
             else
-                msgErr("address '", input, "' failed to validate - please try again...");
+                writefln("Address '%s' failed to validate - please try again...", input);
         }
         msgInfo("address exists and is valid!");
 
@@ -187,7 +187,7 @@ bool cmdConfig(string[] _) {
             if (execIsValidDir(config.getAddr(), input))
                 destIsValid = true, config.setRoot(input);
             else
-                msgErr("directory '", input, "' does not exist - please try again...");
+                writefln("Directory '%s' does not exist - please try again...", input);
         }
         msgInfo("directory exists and is valid!");
     }
@@ -220,7 +220,7 @@ bool cmdVersion(string[] _) {
 }
 
 bool cmdNotImpl(string[] _) {
-    msgErr("this is not yet implemented");
+    msgErr(ErrKind.NotImplemented);
     return false;
 }
 

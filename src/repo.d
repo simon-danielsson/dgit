@@ -57,6 +57,7 @@ public:
     }
 
     void print() {
+
         write(color("underline"));
         writefln("%-6s%-20s%-20s%-42s", "Id", "Name", "Last commit", "Path");
         write(color("reset"));

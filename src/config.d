@@ -6,7 +6,6 @@ import std.format : FormatException;
 class Config {
 
     private {
-        immutable string _RESET_CONF;
         string _path;
         string _sshAddress;
         string _sshRoot;
@@ -14,17 +13,16 @@ class Config {
 
     this() {
         _path = format("%s/.%s.storage", homeDir(), Env.name);
-        _RESET_CONF = format("run command '%s config' to reset.", Env.name);
     }
 
 private:
     bool validate() const {
         if (!execIsValidAddr(this._sshAddress)) {
-            msgErr("address '", this._sshAddress, "' failed to validate - ", this._RESET_CONF);
+            writefln("Error[?]: address '%s' failed to validate.", this._sshAddress);
             return false;
         }
         if (!execIsValidDir(this._sshAddress, this._sshRoot)) {
-            msgErr("root dir '", this._sshRoot, "' does not exist - ", this._RESET_CONF);
+            writefln("Error[?]: root dir '%s' does not exist.", this._sshRoot);
             return false;
         }
         return true;
@@ -65,7 +63,7 @@ public:
             msgInfo("new configuration was saved to ", this._path);
             return true;
         } catch (FileException) {
-            msgErr("failed to save config to disk");
+            msgErr(ErrKind.StorageFailedToWrite);
             return false;
         }
     }
@@ -75,8 +73,7 @@ public:
         try {
             f = File(this._path, "r");
         } catch (Exception) {
-            msgErr(
-                "storage file could not be opened or found - ", this._RESET_CONF);
+            msgErr(ErrKind.StorageNotFound);
             return false;
         }
 
@@ -84,8 +81,7 @@ public:
         try {
             f.readf!"%s|%s"(a, b);
         } catch (FormatException) {
-            msgErr(
-                "storage file content is empty or malformed - ", this._RESET_CONF);
+            msgErr(ErrKind.StorageEmptyOrMalformed);
             return false;
         }
 

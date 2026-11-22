@@ -5,7 +5,7 @@ int main() {
     Args args = new Args();
 
     if (!args.argsProvided()) {
-        msgErr("no arguments were provided!");
+        msgErr(ErrKind.NoArgumentsProvided);
         return 1;
     }
 
@@ -18,7 +18,8 @@ int main() {
                 return 1;
             }
         }
-        msgErr("illegal argument '", current, "' - run '", Env.name, " help' if you're feeling lost!");
+        stderr.writefln("illegal argument '%s' - run '%s help' if you're feeling lost!", current, Env
+                .name);
         return 1;
     }
 

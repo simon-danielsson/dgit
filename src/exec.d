@@ -3,7 +3,8 @@ module exec;
 import std.stdio;
 import std.process;
 import std.string;
-import msg, config, env, utils;
+import msg;
+import config, env, utils;
 
 /// generic execSshcmd
 bool execSsh(string sshAddr, const string[] arguments, ref string stdoutBuf) {
@@ -35,7 +36,7 @@ bool execFindRepoPaths(string sshAddr, string rootDir, ref string[] repoPaths) {
 bool execCreateNewBareRepo(config.Config config) {
     string repoName;
     if (!execGetCurrentGitRepoName(repoName)) {
-        msgErr("current directory is not part of a git repository.");
+        msgErr(ErrKind.NotPartOfGitRepo);
         return false;
     }
 
@@ -54,7 +55,7 @@ bool execCreateNewBareRepo(config.Config config) {
     string sout = x[1];
 
     if (sout.contains("exist")) {
-        msgErr("remote '", remoteDirName, "' already exists at address '", config.getAddr(), "'.");
+        msgErr(ErrKind.RemoteAlreadyExists);
         return false;
     }
     if (x.status == 0) {
@@ -65,7 +66,7 @@ bool execCreateNewBareRepo(config.Config config) {
         writeln("git push -u origin main");
         return true;
     }
-    msgErr("an unknown error occured.");
+    msgErr(ErrKind.Unknown);
     return false;
 }
 
