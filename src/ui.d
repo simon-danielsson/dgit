@@ -1,6 +1,6 @@
 module ui;
 
-import std.string;
+import std.string, std.typecons;
 import std.datetime : SysTime;
 
 static const string[string] ansiColor = [
@@ -21,4 +21,22 @@ string formatSysTime(SysTime dt) {
     return format("%s %02d %d, %02d:%02d",
         dt.month(), dt.day(), dt.year(), dt.hour(),
         dt.minute()).capitalize();
+}
+
+import core.sys.posix.sys.ioctl;
+import core.sys.posix.unistd;
+
+/// My own D version of something I found on stackoverflow.
+/// Returns: Tuple!(int rows, int columns)
+/// See_Also:
+/// [Original source](https://stackoverflow.com/a/1022961)
+/// ``` d
+/// // Requires the following imports:
+/// import core.sys.posix.sys.ioctl;
+/// import core.sys.posix.unistd;
+/// ```
+Tuple!(int, int) getTermSize() {
+    winsize w;
+    ioctl(STDOUT_FILENO, TIOCGWINSZ, &w);
+    return tuple(cast(int) w.ws_row, cast(int) w.ws_col);
 }

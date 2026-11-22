@@ -73,7 +73,7 @@ bool cmdList(string[] args) {
     }
 
     if (repoPaths.length == 0) {
-        msgErr(ErrKind.NoReposFound);
+        msgErr(ErrKind.NoRepoFound);
         return false;
     }
 
@@ -86,9 +86,14 @@ bool cmdList(string[] args) {
         repoList.print();
         return true;
     }
-
     // else print the overview of a specific remote if it has the provided id
-    writefln("print overview of repo matching this id: %d", id);
+
+    Repo* repo = repoList.getRepoById(id);
+    if (repo == null) {
+        msgErr(ErrKind.NoRepoFound);
+        return false;
+    }
+    repo.overview();
     return true;
 }
 
@@ -123,7 +128,7 @@ bool cmdRemove(string[] args) {
         return false;
     }
     if (repoPaths.length == 0) {
-        msgErr(ErrKind.NoReposFound);
+        msgErr(ErrKind.NoRepoFound);
         return false;
     }
 

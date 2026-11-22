@@ -5,7 +5,7 @@ import env;
 import std.string;
 
 enum ErrKind {
-    NoReposFound = 1,
+    NoRepoFound = 1,
     NotPartOfGitRepo = 2,
     RemoteAlreadyExists = 3,
     NoArgumentsProvided = 4,
@@ -21,8 +21,8 @@ void msgErr(ErrKind kind) {
 
     string msg;
     switch (kind) {
-    case ErrKind.NoReposFound:
-        msg = "no repositories were found.";
+    case ErrKind.NoRepoFound:
+        msg = "no repository was found.";
         break;
     case ErrKind.NotPartOfGitRepo:
         msg = "directory is not a git repo.";

@@ -1,13 +1,10 @@
 module repo;
 
-import std.stdio;
-import std.string;
-import std.array;
-import utils, ui, exec;
-import std.algorithm;
-import std.algorithm.sorting;
-import std.algorithm.mutation;
 import std.datetime : SysTime;
+import std.stdio, std.string, std.array;
+import utils, ui, exec, msg;
+import std.algorithm, std.algorithm.sorting, std.algorithm.mutation,
+std.typecons;
 
 class RepoList {
     private {
@@ -57,6 +54,10 @@ public:
     }
 
     void print() {
+        if (_repos.empty) {
+            msgErr(ErrKind.NoRepoFound);
+            return;
+        }
 
         write(color("underline"));
         writefln("%-6s%-20s%-20s%-42s", "Id", "Name", "Last commit", "Path");
@@ -145,6 +146,25 @@ public:
         return format("%-6s%-20s%-20s%s", format("%-4d│", _id), this._name,
             lastCommit, path
         );
+    }
+
+    bool overview() {
+        Tuple!(int, int) termSize = getTermSize(); // Tuple!(rows, cols)
+
+        if (_readmeContent != null) {
+            writeln(_readmeContent);
+            string div = "-".replicate(termSize[1]);
+            writeln(div);
+        }
+
+        string lastCommit = getLastCommitDateAsStr();
+        string path = format("%s:%s", _sshAddr, _pathRemote,);
+
+        writefln("ID: %d", _id);
+        writefln("Name: %s", _name);
+        writefln("Last commit: %s", lastCommit);
+        writefln("Path: %s", path);
+        return true;
     }
 
 }
