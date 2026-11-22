@@ -167,6 +167,9 @@ bool cmdDesc(string[] args) {
         msgErr(ErrKind.StorageFailedToWrite);
         return false;
     }
+
+    writefln("Description for repo '%s.git' was edited successfully.", repo.getName());
+
     return true;
 }
 
