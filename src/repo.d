@@ -15,9 +15,10 @@ class RepoList {
     }
 
     this(string[] repoPaths, string sshAddr) {
+        int counter = 0;
         foreach (string p; repoPaths) {
             if (p.length > 1)
-                this._repos ~= new Repo(p, sshAddr);
+                this._repos ~= new Repo(p, sshAddr, counter++);
         }
     }
 
@@ -45,12 +46,22 @@ public:
 
     }
 
+    /// id, e.g index
+    /// Returns: null if not found
+    Repo* getRepoById(int id) {
+        foreach (ref repo; this._repos) {
+            if (repo._id == id)
+                return &repo;
+        }
+        return null;
+    }
+
     void print() {
         write(color("underline"));
         writefln("%-6s%-20s%-20s%-42s", "Id", "Name", "Last commit", "Path");
         write(color("reset"));
         foreach (size_t id, Repo r; this._repos) {
-            writefln("%-6s%-10s", format("%-4d│", id), r.formatRow());
+            writefln(r.formatRow());
         }
     }
 
@@ -64,10 +75,12 @@ class Repo {
         immutable SysTime _dateLatestCommit;
         immutable long _dateLatestCommitUnix;
         immutable bool _noCommits;
+        immutable int _id;
     }
 
     /// takes an id from caller, as well as a path to the repos root on remote
-    this(string pathRemote, string sshAddr) {
+    this(string pathRemote, string sshAddr, int id) {
+        _id = id;
         string name = pathRemote.splitLast('/');
         if (name.endsWith(".git") != 0)
             name = name[0 .. $ - 4];
@@ -107,10 +120,19 @@ class Repo {
     }
 
 public:
+    string getName() const {
+        return this._name;
+    }
+
+    string getLastCommitDateAsStr() {
+        return (this._noCommits) ? "(unknown)" : formatSysTime(this._dateLatestCommit);
+    }
+
     string formatRow() {
         string lastCommit = (this._noCommits) ? null : formatSysTime(this._dateLatestCommit);
         lastCommit = lastCommit.capitalize();
-        return format("%-20s%-20s%s", this._name, lastCommit, this._pathRemote);
+        return format("%-6s%-20s%-20s%s", format("%-4d│", _id), this._name, lastCommit, this
+                ._pathRemote);
     }
 
 }

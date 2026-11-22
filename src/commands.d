@@ -8,8 +8,7 @@ import std.conv : ConvException;
 
 /// helper. This function is not particularly pretty but it works for now
 ///See_Also: cmdList(string[] args)
-bool handleArgsCmdList(string[] args, ref string searchStrBuf, ref bool reverse,
-    ref int id) {
+bool parseSubArgs(string[] args, ref string searchStrBuf, ref bool reverse, ref int id) {
     id = -1, searchStrBuf = null, reverse = false;
     bool afterSearchFlag = false;
 
@@ -48,16 +47,72 @@ bool handleArgsCmdList(string[] args, ref string searchStrBuf, ref bool reverse,
     }
 
     return true;
+
+}
+
+bool parseSubArgs(string[] args, ref int id) {
+    id = -1;
+
+    foreach (size_t idx, arg; args) {
+        arg = arg.strip();
+        try {
+            id = to!int(arg);
+        } catch (ConvException) {
+            msgErr("expected to recieve a valid id but received '", arg, "'.");
+            return false;
+        }
+    }
+    return true;
 }
 
 bool cmdList(string[] args) {
-
     // parse arguments
 
     int id;
     string searchStr;
     bool reverseSort;
-    if (!handleArgsCmdList(args, searchStr, reverseSort, id))
+    if (!parseSubArgs(args, searchStr, reverseSort, id))
+        return false;
+
+    // retrieve list of repo paths
+
+    Config config = new Config();
+    if (!config.loadFile())
+        return false;
+
+    string[] repoPaths;
+
+    if (!execFindRepoPaths(config.getAddr(), config.getRoot(), repoPaths)) {
+        msgErr("unexpected error occured during search.");
+        return false;
+    }
+
+    if (repoPaths.length == 0) {
+        msgErr("no repositories were found!");
+        return false;
+    }
+
+    RepoList repoList = new RepoList(repoPaths, config.getAddr());
+
+    // if id == -1 that means that no arguments were added after 'ls', meaning
+    // that an overview should be printed
+    if (id == -1) {
+        repoList.sortSelf(reverseSort, searchStr);
+        repoList.print();
+        return true;
+    }
+
+    // else print the overview of a specific remote if it has the provided id
+    writefln("print overview of repo matching this id: %d", id);
+    return true;
+}
+
+bool cmdRemove(string[] args) {
+
+    // parse arguments
+
+    int id;
+    if (!parseSubArgs(args, id))
         return false;
 
     // retrieve list of repo paths
@@ -79,17 +134,36 @@ bool cmdList(string[] args) {
 
     RepoList repoList = new RepoList(repoPaths, config.getAddr());
 
-    repoList.sortSelf(reverseSort, searchStr);
-
-    // if id == -1 that means that no arguments were added after 'ls', meaning
-    // that an overview should be printed
     if (id == -1) {
-        repoList.print();
-        return true;
+        msgErr("no id was provided.");
+        return false;
+    } else {
+        Repo* repo = repoList.getRepoById(id);
+        if (repo is null) {
+            msgErr("failed to find a repo with id ", id, ".");
+            return false;
+        } else {
+            string input = userInput(format(
+                    "Do you really want to permanently remove the remote of '%s'? (y/n)
+Latest commit: %s", repo.getName(),
+                    repo.getLastCommitDateAsStr()));
+            if (input.contains("n"))
+                writeln("Removal was cancelled!");
+            else {
+                string arguments = format("rm -rf %s.git", repo.getName());
+                string stdout;
+                if (!execSsh(config.getAddr(), [arguments],
+                        stdout)) {
+                    msgErr("failed to remove remote: ", stdout);
+                } else {
+                    writefln("Remote '%s.git' was removed successfully.", repo.getName());
+                }
+
+            }
+
+        }
     }
 
-    // else print the overview of a specific remote if it has the provided id
-    writefln("print overview of repo matching this id: %d", id);
     return true;
 }
 
@@ -184,5 +258,5 @@ const Cmd[] COMMANDS = [
         tuple("-r", "", "ls: Reverse sorting order (list is always sorted by latest commit).")
     ]),
 
-    Cmd("remove", "rm", "<id>", "Remove a remote by ID (IRREVERSIBLE).", &cmdNotImpl),
+    Cmd("remove", "rm", "<id>", "Remove a remote by ID (IRREVERSIBLE).", &cmdRemove),
 ];

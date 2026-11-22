@@ -20,7 +20,7 @@ bool execFindRepoPaths(string sshAddr, string rootDir, ref string[] repoPaths) {
     if (rootDir.length == 0)
         repoList = "find ~ -maxdepth 1 -type d -name \"*.git\"";
     else
-        repoList = format("`(find %s -maxdepth 1 -type d -name \"*.git\")`", rootDir);
+        repoList = format("find %s -maxdepth 1 -type d -name \"*.git\"", rootDir);
 
     auto x = execute([
         "ssh", "-q", "-o", "BatchMode=yes", "-o",
