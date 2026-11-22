@@ -55,19 +55,19 @@ bool cmdList(string[] args) {
     scope (exit)
         spinner.stop();
 
-    spinner.msg("parsing arguments...");
+    spinner.msg("Parsing arguments...");
     int id;
     string searchStr;
     bool reverseSort;
     if (!parseSubArgs(args, searchStr, reverseSort, id))
         return false;
 
-    spinner.msg("loading configuration...");
+    spinner.msg("Loading configuration...");
     Config config = new Config();
     if (!config.loadFile())
         return false;
 
-    spinner.msg("retrieving repository paths...");
+    spinner.msg("Retrieving repository paths...");
     string[] repoPaths;
     if (!execFindRepoPaths(config.getAddr(), config.getRoot(), repoPaths)) {
         msgErr(ErrKind.Unknown);
@@ -79,26 +79,26 @@ bool cmdList(string[] args) {
         return false;
     }
 
-    spinner.msg("instantiating repository listings...");
+    spinner.msg("Instantiating repository listings...");
     RepoList repoList = new RepoList(repoPaths, config.getAddr());
 
     // if id == -1 that means that no arguments were added after 'ls', meaning
     // that an overview should be printed
     if (id == -1) {
-        spinner.msg("sorting repository listings...");
+        spinner.msg("Sorting repository listings...");
         repoList.sortSelf(reverseSort, searchStr);
         repoList.print();
         return true;
     }
     // else print the overview of a specific remote if it has the provided id
 
-    spinner.msg("finding repo by ID...");
+    spinner.msg("Finding repo by ID...");
     Repo* repo = repoList.getRepoById(id);
     if (repo == null) {
         msgErr(ErrKind.NoRepoFound);
         return false;
     }
-    spinner.msg("generating overview...");
+    spinner.msg("Generating overview...");
     repo.overview();
     return true;
 }
@@ -108,7 +108,7 @@ bool cmdRemove(string[] args) {
     scope (exit)
         spinner.stop();
 
-    spinner.msg("parsing arguments...");
+    spinner.msg("Parsing arguments...");
     if (args.empty) {
         msgErr(ErrKind.NoArgumentsProvided);
         return false;
@@ -124,12 +124,12 @@ bool cmdRemove(string[] args) {
         }
     }
 
-    spinner.msg("loading configuration...");
+    spinner.msg("Loading configuration...");
     Config config = new Config();
     if (!config.loadFile())
         return false;
 
-    spinner.msg("retrieving repository paths...");
+    spinner.msg("Retrieving repository paths...");
     string[] repoPaths;
     if (!execFindRepoPaths(config.getAddr(), config.getRoot(), repoPaths)) {
         msgErr(ErrKind.Unknown);
@@ -140,7 +140,7 @@ bool cmdRemove(string[] args) {
         return false;
     }
 
-    spinner.msg("instantiating repository listings...");
+    spinner.msg("Instantiating repository listings...");
     RepoList repoList = new RepoList(repoPaths, config.getAddr());
 
     spinner.stop();
