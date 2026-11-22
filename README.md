@@ -3,7 +3,7 @@
 </p>
   
 <p align="center">
-  <em>Keep track of your git repositories.</em>
+  <em>Keep track of your git repositories in the CLI.</em>
 </p>
 
 <p align="center">
