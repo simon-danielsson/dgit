@@ -27,7 +27,7 @@ public:
 
         if (search != null) {
             this._repos = this._repos
-                .filter!(r => contains(r._name ~ r._readmeContent, search))
+                .filter!(r => contains(r._name ~ r._descr, search))
                 .array;
         }
 
