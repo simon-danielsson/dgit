@@ -71,6 +71,7 @@ public:
 class Repo {
     private {
         immutable string _name;
+        immutable string _sshAddr;
         immutable string _pathRemote; /// path to repo root on remote
         immutable string _readmeContent; /// can be null
         immutable SysTime _dateLatestCommit;
@@ -86,6 +87,7 @@ class Repo {
         if (name.endsWith(".git") != 0)
             name = name[0 .. $ - 4];
 
+        this._sshAddr = sshAddr;
         this._name = name;
         this._pathRemote = pathRemote;
 
@@ -131,8 +133,10 @@ public:
 
     string formatRow() {
         string lastCommit = getLastCommitDateAsStr();
-        return format("%-6s%-20s%-20s%s", format("%-4d│", _id), this._name, lastCommit, this
-                ._pathRemote);
+        string path = format("%s:%s", _sshAddr, _pathRemote,);
+        return format("%-6s%-20s%-20s%s", format("%-4d│", _id), this._name,
+            lastCommit, path
+        );
     }
 
 }
