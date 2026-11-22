@@ -181,6 +181,8 @@ public:
     }
 
     bool overview() {
+        termClear();
+
         Tuple!(int, int) termSize = getTermSize(); // Tuple!(rows, cols)
 
         if (_readmeContent != null) {
