@@ -1,10 +1,7 @@
 module commands;
 
-import std.stdio, std.string;
-import msg, args, env, io, exec, config, utils, repo, spinner;
-import std.conv;
-import std.typecons;
-import std.conv : ConvException;
+import std.stdio, std.typecons, std.string, std.conv, std.conv : ConvException;
+import msg, args, env, io, exec, storage, utils, repo, spinner;
 
 /// helper. This function is not particularly pretty but it works for now
 ///See_Also: cmdList(string[] args)
@@ -63,13 +60,14 @@ bool cmdList(string[] args) {
         return false;
 
     spinner.msg("Loading configuration...");
-    Config config = new Config();
-    if (!config.loadFile())
+    Storage storage = new Storage();
+    if (!storage.load()) {
         return false;
+    }
 
     spinner.msg("Retrieving repository paths...");
     string[] repoPaths;
-    if (!execFindRepoPaths(config.getAddr(), config.getRoot(), repoPaths)) {
+    if (!execFindRepoPaths(storage.getAddr(), storage.getRoot(), repoPaths)) {
         msgErr(ErrKind.Unknown);
         return false;
     }
@@ -80,7 +78,7 @@ bool cmdList(string[] args) {
     }
 
     spinner.msg("Instantiating repository listings...");
-    RepoList repoList = new RepoList(repoPaths, config.getAddr());
+    RepoList repoList = new RepoList(repoPaths, storage.getAddr());
 
     // if id == -1 that means that no arguments were added after 'ls', meaning
     // that an overview should be printed
@@ -104,9 +102,19 @@ bool cmdList(string[] args) {
 }
 
 bool cmdRemove(string[] args) {
+
     SpinnerBar spinner = new SpinnerBar();
-    scope (exit)
+    Storage storage = new Storage();
+
+    scope (exit) {
+        if (storage.getHasLoaded())
+            storage.save();
         spinner.stop();
+    }
+
+    spinner.msg("Loading configuration...");
+    if (!storage.load())
+        return false;
 
     spinner.msg("Parsing arguments...");
     if (args.empty) {
@@ -124,14 +132,9 @@ bool cmdRemove(string[] args) {
         }
     }
 
-    spinner.msg("Loading configuration...");
-    Config config = new Config();
-    if (!config.loadFile())
-        return false;
-
     spinner.msg("Retrieving repository paths...");
     string[] repoPaths;
-    if (!execFindRepoPaths(config.getAddr(), config.getRoot(), repoPaths)) {
+    if (!execFindRepoPaths(storage.getAddr(), storage.getRoot(), repoPaths)) {
         msgErr(ErrKind.Unknown);
         return false;
     }
@@ -141,7 +144,7 @@ bool cmdRemove(string[] args) {
     }
 
     spinner.msg("Instantiating repository listings...");
-    RepoList repoList = new RepoList(repoPaths, config.getAddr());
+    RepoList repoList = new RepoList(repoPaths, storage.getAddr());
 
     spinner.stop();
     foreach (size_t idx, int id; ids) {
@@ -163,7 +166,7 @@ Latest commit: %s", repo.getName(),
             } else {
                 string arguments = format("rm -rf %s.git", repo.getName());
                 string stdout;
-                if (!execSsh(config.getAddr(), [arguments],
+                if (!execSsh(storage.getAddr(), [arguments],
                         stdout)) {
                     writefln("Failed to remove '%s.git'.", repo.getName());
                 } else {
@@ -176,14 +179,14 @@ Latest commit: %s", repo.getName(),
 }
 
 bool cmdNew(string[] _) {
-    Config config = new Config();
-    if (!config.loadFile())
+    Storage storage = new Storage();
+    if (!storage.load())
         return false;
-    return execCreateNewBareRepo(config);
+    return execCreateNewBareRepo(storage);
 }
 
 bool cmdConfig(string[] _) {
-    Config config = new Config();
+    Storage storage = new Storage();
     bool addrIsValid = false, destIsValid = false;
     string input;
 
@@ -191,7 +194,7 @@ bool cmdConfig(string[] _) {
         while (!addrIsValid) {
             input = userInput("SSH address");
             if (execIsValidAddr(input))
-                addrIsValid = true, config.setAddr(input);
+                addrIsValid = true, storage.setAddr(input);
             else
                 writefln("Address '%s' failed to validate - please try again...", input);
         }
@@ -199,15 +202,15 @@ bool cmdConfig(string[] _) {
 
         while (!destIsValid) {
             input = userInput("Dest. dir. for repos at SSH address (leave blank for user root)");
-            if (execIsValidDir(config.getAddr(), input))
-                destIsValid = true, config.setRoot(input);
+            if (execIsValidDir(storage.getAddr(), input))
+                destIsValid = true, storage.setRoot(input);
             else
                 writefln("Directory '%s' does not exist - please try again...", input);
         }
         msgInfo("directory exists and is valid!");
     }
 
-    return config.saveFile();
+    return storage.save();
 }
 
 bool cmdHelp(string[] _) {
