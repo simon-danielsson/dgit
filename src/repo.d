@@ -94,11 +94,12 @@ class Repo {
         // readme
         {
             string stdout;
-            string[] args = [
-                "git", "-C", this._pathRemote, "-p",
-                "main:README.md"
-            ];
-            this._readmeContent = execSsh(sshAddr, args, stdout) ? stdout.strip() : null;
+            string args = format(
+                "git --git-dir=\"%s\" \\
+                cat-file blob \"$(git --git-dir=\"%s\" rev-parse refs/heads/main:README.md)\"",
+                this._pathRemote, this._pathRemote);
+            this._readmeContent = execSsh(sshAddr, [args], stdout) ? stdout.strip() : null;
+            // writeln(_readmeContent);
         }
 
         // date of last commit
@@ -125,6 +126,10 @@ class Repo {
 public:
     string getName() const {
         return this._name;
+    }
+
+    string getReadMe() const {
+        return this._readmeContent;
     }
 
     string getLastCommitDateAsStr() {
