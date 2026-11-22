@@ -1,7 +1,7 @@
 module commands;
 
 import std.stdio, std.string;
-import msg, args, env, io, exec, config, utils, repo;
+import msg, args, env, io, exec, config, utils, repo, spinner;
 import std.conv;
 import std.typecons;
 import std.conv : ConvException;
@@ -51,22 +51,24 @@ bool parseSubArgs(string[] args, ref string searchStrBuf, ref bool reverse, ref 
 }
 
 bool cmdList(string[] args) {
-    // parse arguments
+    SpinnerBar spinner = new SpinnerBar();
+    scope (exit)
+        spinner.stop();
 
+    spinner.msg("parsing arguments...");
     int id;
     string searchStr;
     bool reverseSort;
     if (!parseSubArgs(args, searchStr, reverseSort, id))
         return false;
 
-    // retrieve list of repo paths
-
+    spinner.msg("loading configuration...");
     Config config = new Config();
     if (!config.loadFile())
         return false;
 
+    spinner.msg("retrieving repository paths...");
     string[] repoPaths;
-
     if (!execFindRepoPaths(config.getAddr(), config.getRoot(), repoPaths)) {
         msgErr(ErrKind.Unknown);
         return false;
@@ -77,29 +79,36 @@ bool cmdList(string[] args) {
         return false;
     }
 
+    spinner.msg("instantiating repository listings...");
     RepoList repoList = new RepoList(repoPaths, config.getAddr());
 
     // if id == -1 that means that no arguments were added after 'ls', meaning
     // that an overview should be printed
     if (id == -1) {
+        spinner.msg("sorting repository listings...");
         repoList.sortSelf(reverseSort, searchStr);
         repoList.print();
         return true;
     }
     // else print the overview of a specific remote if it has the provided id
 
+    spinner.msg("finding repo by ID...");
     Repo* repo = repoList.getRepoById(id);
     if (repo == null) {
         msgErr(ErrKind.NoRepoFound);
         return false;
     }
+    spinner.msg("generating overview...");
     repo.overview();
     return true;
 }
 
 bool cmdRemove(string[] args) {
+    SpinnerBar spinner = new SpinnerBar();
+    scope (exit)
+        spinner.stop();
 
-    // parse arguments
+    spinner.msg("parsing arguments...");
     if (args.empty) {
         msgErr(ErrKind.NoArgumentsProvided);
         return false;
@@ -115,14 +124,13 @@ bool cmdRemove(string[] args) {
         }
     }
 
-    // retrieve list of repo paths
-
+    spinner.msg("loading configuration...");
     Config config = new Config();
     if (!config.loadFile())
         return false;
 
+    spinner.msg("retrieving repository paths...");
     string[] repoPaths;
-
     if (!execFindRepoPaths(config.getAddr(), config.getRoot(), repoPaths)) {
         msgErr(ErrKind.Unknown);
         return false;
@@ -132,24 +140,27 @@ bool cmdRemove(string[] args) {
         return false;
     }
 
+    spinner.msg("instantiating repository listings...");
     RepoList repoList = new RepoList(repoPaths, config.getAddr());
 
+    spinner.stop();
     foreach (size_t idx, int id; ids) {
         Repo* repo = repoList.getRepoById(id);
         if (repo is null) {
             msgInfo("failed to find a repo with id ", id, ".");
-            if (idx == ids.length)
+            if (idx == ids.length) {
                 return false;
-            else
+            } else
                 continue;
         } else {
             string input = userInput(format(
                     "Do you really want to permanently remove the remote of '%s'? (y/n)
 Latest commit: %s", repo.getName(),
                     repo.getLastCommitDateAsStr()));
-            if (input.contains("n"))
+            if (input.contains("n")) {
                 writeln("Removal was cancelled!");
-            else {
+                return false;
+            } else {
                 string arguments = format("rm -rf %s.git", repo.getName());
                 string stdout;
                 if (!execSsh(config.getAddr(), [arguments],
@@ -161,7 +172,6 @@ Latest commit: %s", repo.getName(),
             }
         }
     }
-
     return true;
 }
 
