@@ -140,12 +140,13 @@ fi
 
 $COMPILER ${compilation_flags_constant[*]} --of="$BIN_DIR/$BIN_NAME" ${src_files[*]}
 
+COMPILER_RETURN=$?
+
 command rm -f "./${BIN_DIR}"/*.o
 
 # run -------------------------------------------------------------------------
 
-if [[ $RUN_AFTER_COMPILE == true ]]; then
+if [[ $RUN_AFTER_COMPILE == true && $COMPILER_RETURN == "0" ]]; then
     ./"$BIN_DIR"/"$BIN_NAME" "${PASS_THROUGH_ARGS[@]}"
-
 fi
 
