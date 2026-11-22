@@ -8,6 +8,15 @@ string splitLast(string s, char delim) {
     return s.strip().split(delim)[$ - 1];
 }
 
+/// Returns: If length of string exceeds thresh, cut off length to fit and
+/// return resulting string. Else return unmodified string.
+string concatExcess(string s, int thresh) {
+    if (s.length >= thresh) {
+        return s[0 .. thresh - 2] ~ "…";
+    }
+    return s;
+}
+
 /// not case-sensitive
 bool contains(string bigS, string smallS) {
     return (indexOf(bigS, smallS, No.caseSensitive) != -1);

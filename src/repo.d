@@ -54,16 +54,44 @@ public:
     }
 
     void print() {
+        void printRow(string[4] fields) {
+            int termW = getTermSize()[1] - 1;
+            int idW = 7;
+            int nameW = 25;
+            int dateW = 20;
+
+            write(fields[0].leftJustify(idW));
+
+            string name = concatExcess(fields[1], nameW);
+            write(name.leftJustify(nameW));
+
+            write(fields[2].leftJustify(dateW));
+
+            int pathW = termW - (idW + nameW + dateW);
+            string path = concatExcess(fields[3], pathW);
+            write(path.rightJustify(pathW));
+
+            write("\n");
+        }
+
         if (_repos.empty) {
             msgErr(ErrKind.NoRepoFound);
             return;
         }
 
+        termClear();
+
         write(color("underline"));
-        writefln("%-6s%-20s%-20s%-42s", "Id", "Name", "Last commit", "Path");
+        printRow(["Id", "Name", "Last commit", "Path"]);
         write(color("reset"));
-        foreach (size_t id, Repo r; this._repos) {
-            writefln(r.formatRow());
+
+        foreach (Repo r; this._repos) {
+            string lastCommit = r.getLastCommitDateAsStr();
+            string path = format("%s:%s", r.getAddr(), r.getPath());
+            string name = r.getName();
+            string id = format("%-5d%s", r.getId(), "│");
+
+            printRow([id, name, lastCommit, path]);
         }
     }
 
@@ -136,16 +164,20 @@ public:
         return this._readmeContent;
     }
 
-    string getLastCommitDateAsStr() {
-        return (this._noCommits) ? "(none)" : formatSysTime(this._dateLatestCommit);
+    int getId() const {
+        return this._id;
     }
 
-    string formatRow() {
-        string lastCommit = getLastCommitDateAsStr();
-        string path = format("%s:%s", _sshAddr, _pathRemote,);
-        return format("%-6s%-20s%-20s%s", format("%-4d│", _id), this._name,
-            lastCommit, path
-        );
+    string getAddr() const {
+        return this._sshAddr;
+    }
+
+    string getPath() const {
+        return this._pathRemote;
+    }
+
+    string getLastCommitDateAsStr() {
+        return (this._noCommits) ? "(none)" : formatSysTime(this._dateLatestCommit);
     }
 
     bool overview() {

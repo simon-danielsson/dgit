@@ -1,6 +1,6 @@
 module ui;
 
-import std.string, std.typecons;
+import std.string, std.typecons, std.stdio;
 import std.datetime : SysTime;
 
 static const string[string] ansiColor = [
@@ -21,6 +21,12 @@ string formatSysTime(SysTime dt) {
     return format("%s %02d %d, %02d:%02d",
         dt.month(), dt.day(), dt.year(), dt.hour(),
         dt.minute()).capitalize();
+}
+
+/// clear terminal viewport and move cursor to top-left position
+void termClear() {
+    write("\x1b[0;0H"); // move cursor to top-left
+    write("\x1b[2J"); // clear screen
 }
 
 import core.sys.posix.sys.ioctl;
