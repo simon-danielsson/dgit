@@ -50,21 +50,6 @@ bool parseSubArgs(string[] args, ref string searchStrBuf, ref bool reverse, ref 
 
 }
 
-bool parseSubArgs(string[] args, ref int id) {
-    id = -1;
-
-    foreach (size_t idx, arg; args) {
-        arg = arg.strip();
-        try {
-            id = to!int(arg);
-        } catch (ConvException) {
-            msgErr("expected to recieve a valid id but received '", arg, "'.");
-            return false;
-        }
-    }
-    return true;
-}
-
 bool cmdList(string[] args) {
     // parse arguments
 
@@ -110,10 +95,20 @@ bool cmdList(string[] args) {
 bool cmdRemove(string[] args) {
 
     // parse arguments
-
-    int id;
-    if (!parseSubArgs(args, id))
+    if (args.empty) {
+        msgErr("no id(s) were provided.");
         return false;
+    }
+    int[] ids = [];
+    foreach (string arg; args) {
+        arg = arg.strip();
+        try {
+            ids ~= to!int(arg);
+        } catch (ConvException) {
+            msgErr("expected to recieve a valid id but received '", arg, "'.");
+            return false;
+        }
+    }
 
     // retrieve list of repo paths
 
@@ -134,10 +129,7 @@ bool cmdRemove(string[] args) {
 
     RepoList repoList = new RepoList(repoPaths, config.getAddr());
 
-    if (id == -1) {
-        msgErr("no id was provided.");
-        return false;
-    } else {
+    foreach (int id; ids) {
         Repo* repo = repoList.getRepoById(id);
         if (repo is null) {
             msgErr("failed to find a repo with id ", id, ".");
@@ -158,9 +150,7 @@ Latest commit: %s", repo.getName(),
                 } else {
                     writefln("Remote '%s.git' was removed successfully.", repo.getName());
                 }
-
             }
-
         }
     }
 
@@ -217,7 +207,6 @@ bool cmdHelp(string[] _) {
                 writefln("%-16s%-10s%-8s", flags[0], flags[1], flags[2]);
             }
         }
-        writeln();
     }
     return true;
 }
@@ -254,9 +243,9 @@ const Cmd[] COMMANDS = [
 
     Cmd("list", "ls", "[id]", "List all repos or get a repo overview by providing an ID.",
         &cmdList, [
-        tuple("-s", "<name>", "ls: Fuzzy search by both repo name and README.md content (if it exists)."),
+        tuple("-s", "<name>", "ls: Search by both repo name and README.md content (if it exists)."),
         tuple("-r", "", "ls: Reverse sorting order (list is always sorted by latest commit).")
     ]),
 
-    Cmd("remove", "rm", "<id>", "Remove a remote by ID (IRREVERSIBLE).", &cmdRemove),
+    Cmd("remove", "rm", "<id>...", "Remove a remote by ID - provide several IDs for batch removal.", &cmdRemove),
 ];

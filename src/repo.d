@@ -125,12 +125,11 @@ public:
     }
 
     string getLastCommitDateAsStr() {
-        return (this._noCommits) ? "(unknown)" : formatSysTime(this._dateLatestCommit);
+        return (this._noCommits) ? "(none)" : formatSysTime(this._dateLatestCommit);
     }
 
     string formatRow() {
-        string lastCommit = (this._noCommits) ? null : formatSysTime(this._dateLatestCommit);
-        lastCommit = lastCommit.capitalize();
+        string lastCommit = getLastCommitDateAsStr();
         return format("%-6s%-20s%-20s%s", format("%-4d│", _id), this._name, lastCommit, this
                 ._pathRemote);
     }
