@@ -45,7 +45,7 @@ class SpinnerBar {
         bool shouldStop = false;
         string message;
         // writeln("Starting ", thisTid, "...");
-        write("\x1B[?25l"); // make cursor invisible
+        stderr.write("\x1B[?25l"); // make cursor invisible
 
         while (!shouldStop) {
             receiveTimeout(dur!"msecs"(0),
@@ -53,7 +53,7 @@ class SpinnerBar {
                 (ThreadMsgStop _) {
                 // writeln("Stopping ", thisTid, "...");
                 send(parentId, ThreadMsgStopConfirm());
-                write("\x1B[?25h"); // make cursor visible
+                stderr.write("\x1B[?25h"); // make cursor visible
                 shouldStop = true;
             },
             );
@@ -61,13 +61,13 @@ class SpinnerBar {
                 break;
             frame++;
             if (frame < animFrames.length) {
-                write("\x1b[2K"); // erase current line
-                writef("%s %s", animFrames[frame], message);
-                write("\x1b[0G"); // move cursor to # column
+                stderr.write("\x1b[2K"); // erase current line
+                stderr.writef("%s %s", animFrames[frame], message);
+                stderr.write("\x1b[0G"); // move cursor to # column
             } else {
                 frame = 0;
             }
-            stdout.flush();
+            stderr.flush();
             Thread.sleep(dur!("msecs")(40));
         }
     }
@@ -81,9 +81,9 @@ public:
         if (_alive) {
             send(_thread, ThreadMsgStop());
             receiveOnly!ThreadMsgStopConfirm;
-            write("\x1b[2K"); // erase current line
-            write("\x1b[0G"); // move cursor to # column
-            stdout.flush();
+            stderr.write("\x1b[2K"); // erase current line
+            stderr.write("\x1b[0G"); // move cursor to # column
+            stderr.flush();
             _alive = false;
         }
     }
