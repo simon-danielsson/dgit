@@ -78,7 +78,7 @@ bool cmdList(string[] args) {
     }
 
     spinner.msg("Instantiating repository listings...");
-    RepoList repoList = new RepoList(repoPaths, storage.getAddr());
+    RepoList repoList = new RepoList(repoPaths, storage);
 
     // if id == -1 that means that no arguments were added after 'ls', meaning
     // that an overview should be printed
@@ -98,6 +98,75 @@ bool cmdList(string[] args) {
     }
     spinner.msg("Generating overview...");
     repo.overview();
+    return true;
+}
+
+bool cmdDesc(string[] args) {
+
+    SpinnerBar spinner = new SpinnerBar();
+    Storage storage = new Storage();
+
+    scope (exit) {
+        if (storage.getHasLoaded())
+            storage.save();
+        spinner.stop();
+    }
+
+    spinner.msg("Loading configuration...");
+    if (!storage.load())
+        return false;
+
+    spinner.msg("Parsing arguments...");
+    if (args.empty) {
+        msgErr(ErrKind.NoArgumentsProvided);
+        return false;
+    }
+
+    int id = -1;
+    string newDescription;
+    foreach (string arg; args) {
+        arg = arg.strip();
+        if (!arg.isDigitStr()) {
+            newDescription ~= " " ~ arg;
+        } else if (id == -1) {
+            try {
+                id = to!int(arg);
+            } catch (ConvException) {
+                writefln("Error[?]: expected a valid id but received '%s'.", arg);
+                return false;
+            }
+
+        }
+    }
+
+    spinner.msg("Retrieving repository paths...");
+    string[] repoPaths;
+    if (!execFindRepoPaths(storage.getAddr(), storage.getRoot(), repoPaths)) {
+        msgErr(ErrKind.Unknown);
+        return false;
+    }
+    if (repoPaths.length == 0) {
+        msgErr(ErrKind.NoRepoFound);
+        return false;
+    }
+
+    spinner.msg("Instantiating repository listings...");
+    RepoList repoList = new RepoList(repoPaths, storage);
+
+    spinner.msg("Setting new description...");
+
+    Repo* repo = repoList.getRepoById(id);
+    if (repo == null) {
+        msgErr(ErrKind.NoRepoFound);
+        return false;
+    }
+
+    storage.setDescr(repo.getPath(), newDescription.strip());
+
+    if (!storage.save()) {
+        msgErr(ErrKind.StorageFailedToWrite);
+        return false;
+    }
     return true;
 }
 
@@ -144,7 +213,7 @@ bool cmdRemove(string[] args) {
     }
 
     spinner.msg("Instantiating repository listings...");
-    RepoList repoList = new RepoList(repoPaths, storage.getAddr());
+    RepoList repoList = new RepoList(repoPaths, storage);
 
     spinner.stop();
     foreach (size_t idx, int id; ids) {
@@ -222,10 +291,10 @@ bool cmdHelp(string[] _) {
             format("%s, %s", c.name, c.nameAlt) : c.name;
         string arg = (c.arguments != null) ?
             format("%s", c.arguments) : "";
-        writefln("%-16s%-10s%-8s", name, arg, c.descr);
+        writefln("%-16s%-14s%-8s", name, arg, c.descr);
         if (c.subflags.length > 0) {
             foreach (Tuple!(string, string, string) flags; c.subflags) {
-                writefln("%-16s%-10s%-8s", flags[0], flags[1], flags[2]);
+                writefln("%-16s%-14s%-8s", flags[0], flags[1], flags[2]);
             }
         }
     }
@@ -258,6 +327,9 @@ const Cmd[] COMMANDS = [
     Cmd("version", "-v", null, "Display version information.", &cmdVersion, []),
 
     Cmd("config", "conf", null, "Configure program settings.", &cmdConfig, []),
+
+    Cmd("desc", null, "<id> [str]", "Add/edit internal description for repo by ID (stored locally).", &cmdDesc, [
+    ]),
 
     Cmd("new", null, null, "Create a new (--bare) remote on server for repo in current folder.", &cmdNew, [
     ]),

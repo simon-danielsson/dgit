@@ -40,7 +40,7 @@ void msgErr(ErrKind kind) {
         msg = "storage file could not be found - " ~ RESET_CONF;
         break;
     case ErrKind.StorageFailedToWrite:
-        msg = "failed to write storage file to disk.";
+        msg = "failed to write storage to file.";
         break;
     case ErrKind.Unknown:
         msg = "unknown error occurred.";

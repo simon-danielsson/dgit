@@ -2,7 +2,7 @@ module repo;
 
 import std.datetime : SysTime;
 import std.stdio, std.string, std.array;
-import utils, ui, exec, msg;
+import utils, ui, exec, msg, storage;
 import std.algorithm, std.algorithm.sorting, std.algorithm.mutation,
 std.typecons;
 
@@ -11,11 +11,11 @@ class RepoList {
         Repo[] _repos;
     }
 
-    this(string[] repoPaths, string sshAddr) {
+    this(string[] repoPaths, ref Storage storage) {
         int counter = 0;
         foreach (string p; repoPaths) {
             if (p.length > 1)
-                this._repos ~= new Repo(p, sshAddr, counter++);
+                this._repos ~= new Repo(p, storage, counter++);
         }
     }
 
@@ -54,11 +54,12 @@ public:
     }
 
     void print() {
-        void printRow(string[4] fields) {
+        void printRow(string[5] fields) {
             int termW = getTermSize()[1] - 1;
             int idW = 7;
             int nameW = 25;
             int dateW = 20;
+            int descW = 40;
 
             write(fields[0].leftJustify(idW));
 
@@ -67,8 +68,11 @@ public:
 
             write(fields[2].leftJustify(dateW));
 
-            int pathW = termW - (idW + nameW + dateW);
-            string path = concatExcess(fields[3], pathW);
+            string desc = concatExcess(fields[3], descW);
+            write(desc.leftJustify(descW));
+
+            int pathW = termW - (idW + nameW + dateW + descW);
+            string path = concatExcess(fields[4], pathW);
             write(path.rightJustify(pathW));
 
             write("\n");
@@ -82,16 +86,17 @@ public:
         termClear();
 
         write(color("underline"));
-        printRow(["Id", "Name", "Last commit", "Path"]);
+        printRow(["Id", "Name", "Last commit", "Description", "Path"]);
         write(color("reset"));
 
         foreach (Repo r; this._repos) {
             string lastCommit = r.getLastCommitDateAsStr();
             string path = format("%s:%s", r.getAddr(), r.getPath());
             string name = r.getName();
+            string desc = r.getDescr();
             string id = format("%-5d%s", r.getId(), "│");
 
-            printRow([id, name, lastCommit, path]);
+            printRow([id, name, lastCommit, desc, path]);
         }
     }
 
@@ -107,17 +112,21 @@ class Repo {
         immutable long _dateLatestCommitUnix;
         immutable bool _noCommits;
         immutable int _id;
+
+        string _descr; /// can be null
     }
 
     /// takes an id from caller, as well as a path to the repos root on remote
-    this(string pathRemote, string sshAddr, int id) {
+    this(string pathRemote, Storage storage, int id) {
         _id = id;
-        string name = pathRemote.splitLast('/');
-        if (name.endsWith(".git") != 0)
-            name = name[0 .. $ - 4];
+        string name;
+        string name_raw = pathRemote.splitLast('/');
+        if (name_raw.endsWith(".git") != 0)
+            name = name_raw[0 .. $ - 4];
 
-        this._sshAddr = sshAddr;
+        this._sshAddr = storage.getAddr();
         this._name = name;
+        this._descr = storage.getDescr(pathRemote);
         this._pathRemote = pathRemote;
 
         // readme
@@ -130,7 +139,7 @@ class Repo {
                 "git --git-dir=\"%s\" \\
                 cat-file blob \"$(git --git-dir=\"%s\" rev-parse refs/heads/main:README.md)\"",
                 this._pathRemote, this._pathRemote);
-            this._readmeContent = execSsh(sshAddr, [args], stdout) ? stdout.strip() : null;
+            this._readmeContent = execSsh(_sshAddr, [args], stdout) ? stdout.strip() : null;
             // writeln(_readmeContent);
         }
 
@@ -141,7 +150,7 @@ class Repo {
                 "cd", this._pathRemote, "&&", "git", "log", "-1",
                 "--format=%cI", "|", " cat"
             ];
-            if (execSsh(sshAddr, args, stdout)) {
+            if (execSsh(_sshAddr, args, stdout)) {
                 SysTime lastCommit;
                 if (parseGitDate(stdout.strip(), lastCommit)) {
                     this._dateLatestCommit = lastCommit;
@@ -166,6 +175,14 @@ public:
 
     int getId() const {
         return this._id;
+    }
+
+    void setDescr(string descr) {
+        this._descr = descr;
+    }
+
+    string getDescr() {
+        return this._descr;
     }
 
     string getAddr() const {

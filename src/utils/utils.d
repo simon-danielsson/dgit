@@ -1,6 +1,6 @@
 module utils;
 
-import std.string, std.stdio, std.typecons, std.algorithm;
+import std.string, std.stdio, std.typecons, std.algorithm, std.ascii;
 import std.datetime : DateTime, SysTime;
 
 /// get last element after splitting by delim
@@ -15,6 +15,14 @@ string concatExcess(string s, int thresh) {
         return s[0 .. thresh - 2] ~ "…";
     }
     return s;
+}
+
+bool isDigitStr(string s) {
+    foreach (char c; s.strip()) {
+        if (!c.isDigit())
+            return false;
+    }
+    return true;
 }
 
 /// not case-sensitive
