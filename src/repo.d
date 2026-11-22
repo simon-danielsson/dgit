@@ -213,6 +213,8 @@ public:
 
         writefln("ID: %d", _id);
         writefln("Name: %s", _name);
+        if (_descr.length > 0)
+            writefln("Description: %s", _descr);
         writefln("Last commit: %s", lastCommit);
         writefln("Path: %s", path);
         return true;
