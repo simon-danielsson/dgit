@@ -341,7 +341,7 @@ const Cmd[] COMMANDS = [
 
     Cmd("list", "ls", "[id]", "List all repos or get a repo overview by providing an ID.",
         &cmdList, [
-        tuple("-s", "<name>", "ls: Search by both repo name and README.md content (if it exists)."),
+        tuple("-s", "<name>", "ls: Search for repo by name and description."),
         tuple("-r", "", "ls: Reverse sorting order (list is always sorted by latest commit).")
     ]),
 
