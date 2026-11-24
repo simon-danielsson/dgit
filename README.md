@@ -46,6 +46,33 @@ chmod +x install.sh
   
 ## Usage
    
+### Preliminary warning before continuing
+
+`dgit` runs shell commands on the ssh server address you provide; these shell
+commands include `find` and `rm -rf`. Be smart, and run this program on a
+test-server/directory first to verify that it's not going to break things.
+
+### SSH Setup
+
+On the client machine where you will be executing `dgit`, you have to make
+sure the ssh connection can persist (so that the repo lookup runs faster), 
+this is done via the options `ControlMaster`, `ControlPath` and `ControlPersist`. 
+
+``` conf
+# ~/.ssh/config
+# fill in the blanks "{}"
+
+Host {hostname alias}
+    HostName {ip address #.#.#.#}
+    User {user}
+    IdentityFile ~/.ssh/id_ed25519 # or wherever you've got that set up
+    ControlPath ~/.ssh/cm-%r@%h:%p # leave this alone
+    ControlMaster auto # leave this alone
+    ControlPersist 5 # connection persists for 5 seconds
+```
+
+### Setup
+
 After installing, run `dgit help` for details on usage.
     
 ---
