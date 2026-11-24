@@ -259,6 +259,8 @@ bool cmdNew(string[] _) {
 
 bool cmdConfig(string[] _) {
     Storage storage = new Storage();
+    storage.load();
+
     bool addrIsValid = false, destIsValid = false;
     string input;
 
