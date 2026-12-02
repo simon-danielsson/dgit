@@ -34,7 +34,7 @@ keeping track of git repositories stored in a git server on their local network.
 - ssh
 - ldc (D compiler)
 - a unix (e.g macOS or gnu/linux) ssh server
-- auth setup between machine and server
+- ssh auth setup between machine and server
   
 ## Install
   
