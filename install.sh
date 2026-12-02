@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 
-set -e
-
 DIR_ROOT="$(dirname "$(readlink -f "$0")")"; cd "$DIR_ROOT"
 
 if [ ! -d "$HOME/.local/bin" ]; then
@@ -13,8 +11,12 @@ fi
 # put this in your .bashrc permanently if you have not already
 export PATH="$HOME/.local/bin:$PATH"
 
+command rm ./bin/*
+
 BIN_DIR="bin"
 BIN_LATEST=""
+
+time ./nob release -n -v
 
 case "$(uname -s)" in
     Darwin)
@@ -27,9 +29,7 @@ case "$(uname -s)" in
         ;;
 esac
 
-time ./nob release -n -v
-
-command rm $HOME/.local/bin/dgit
+command rm $HOME/.local/bin/dgit 2>/dev/null
 cp $BIN_LATEST $HOME/.local/bin/dgit
 
 printf "\ndgit has been successfully installed!\n"
