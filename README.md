@@ -49,10 +49,10 @@ chmod +x install.sh
   
 ## Usage
    
-### Warning!
+### WARNING!
 
 **dgit** runs shell commands on the ssh server address you provide, including
-`find` and `rm -rf`. Be smart - run this program in a test environment first to verify that it's not going to break stuff.
+`find` and `rm -rf`. Be smart - run this program in a test environment first to verify that it's not going to break stuff. I am not to be held accountable if you end up breaking your system.
 
 ### Setup
 
