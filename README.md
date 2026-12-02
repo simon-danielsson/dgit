@@ -29,6 +29,11 @@ keeping track of git repositories stored in a git server on their local network.
 ---
 <div id="install"></div>
 
+## Prerequisites
+- git
+- ssh
+- ldc (D compiler)
+  
 ## Install
   
 #### Clone this repo and run the provided [install script](install.sh) (at your own risk).
