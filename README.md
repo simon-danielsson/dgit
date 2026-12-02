@@ -23,7 +23,7 @@
 
 ## Info
   
-**Dgit** is built for people that want a low-friction solution to organizing and
+**dgit** is built for people that want a low-friction solution to organizing and
 keeping track of git repositories stored in a git server on their local network
   
 ---
@@ -39,24 +39,21 @@ chmod +x install.sh
 ./install.sh
 ```
 
-#### 4. Done
-  
 ---
 <div id="usage"></div>
   
 ## Usage
    
-### Preliminary warning before continuing
+### Warning!
 
-`dgit` runs shell commands on the ssh server address you provide; these shell
-commands include `find` and `rm -rf`. Be smart, and run this program on a
-test-server/directory first to verify that it's not going to break things.
+**dgit** runs shell commands on the ssh server address you provide, including
+`find` and `rm -rf`. Be smart - run this program in a test environment first to verify that it's not going to break stuff.
 
-### SSH Setup
+### Setup
 
-On the client machine where you will be executing `dgit`, you have to make
-sure the ssh connection can persist (so that the repo lookup runs faster), 
-this is done via the options `ControlMaster`, `ControlPath` and `ControlPersist`. 
+On the machine where you will be executing **dgit**, you have to configure
+persistence of your ssh connections (so that repo lookups run faster).
+This is done via the options `ControlMaster`, `ControlPath` and `ControlPersist`. 
 
 ``` conf
 # ~/.ssh/config
@@ -70,10 +67,8 @@ Host {hostname alias}
     ControlMaster auto # leave this alone
     ControlPersist 5 # connection persists for 5 seconds
 ```
-
-### Setup
-
-After installing, run `dgit help` for details on usage.
+  
+Run `dgit help` for details on usage.
     
 ---
 <div id="license"></div>
