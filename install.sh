@@ -27,8 +27,9 @@ case "$(uname -s)" in
         ;;
 esac
 
-time ./build.sh release -n -v
+time ./nob release -n -v
 
+command rm $HOME/.local/bin/dgit
 cp $BIN_LATEST $HOME/.local/bin/dgit
 
 printf "\ndgit has been successfully installed!\n"

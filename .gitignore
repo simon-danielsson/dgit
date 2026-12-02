@@ -1,4 +1,5 @@
 /bin
 /references
-/static/*_env_*
+_env_*
+nob
 *.o
