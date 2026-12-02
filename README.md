@@ -24,7 +24,7 @@
 ## Info
   
 **dgit** is built for people that want a low-friction solution to organizing and
-keeping track of git repositories stored in a git server on their local network
+keeping track of git repositories stored in a git server on their local network.
   
 ---
 <div id="install"></div>
