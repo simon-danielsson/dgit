@@ -18,13 +18,13 @@ int main(string[] args) {
     string[] compilationFlagsConstant = ["-Jembedded", "-w"];
 
     enum BuildType typeDebug = BuildType(name: "debug", compilationFlags: [
-        "-d-debug", "-fsanitize=address", "--d-version=debug"
+            "-d-debug", "-fsanitize=address", "--d-version=debug"
     ]);
     enum BuildType typeRelease = BuildType(name: "release", compilationFlags: [
-        "-O3", "--release", "--d-version=release",
+            "-O3", "--release", "--d-version=release",
     ]);
     enum BuildType typeTest = BuildType(name: "test", compilationFlags: [
-        "--unittest", "--main", "-fsanitize=address", "--d-version=test",
+            "--unittest", "--main", "-fsanitize=address", "--d-version=test",
     ]);
 
     BuildType typeBuild;
@@ -45,25 +45,25 @@ int main(string[] args) {
                 continue;
             }
             switch (arg) {
-            case "-n", "--no-run":
-                RUN = false;
-                break;
-            case "-v", "--verbose":
-                NOB_LOG = true;
-                break;
-            case "help", "-h", "--help":
-                printHelp();
-                return 0;
-            case typeRelease.name:
-                typeBuild = typeRelease;
-                break;
-            case typeTest.name:
-                typeBuild = typeTest;
-                break;
-            case typeDebug.name:
-            default:
-                typeBuild = typeDebug;
-                break;
+                case "-n", "--no-run":
+                    RUN = false;
+                    break;
+                case "-v", "--verbose":
+                    NOB_LOG = true;
+                    break;
+                case "help", "-h", "--help":
+                    printHelp();
+                    return 0;
+                case typeRelease.name:
+                    typeBuild = typeRelease;
+                    break;
+                case typeTest.name:
+                    typeBuild = typeTest;
+                    break;
+                case typeDebug.name:
+                default:
+                    typeBuild = typeDebug;
+                    break;
             }
         }
     }
@@ -77,10 +77,8 @@ int main(string[] args) {
     NobCmd cmd = new NobCmd();
 
     string gitHash, gitTag;
-    if (!getGitHash(cmd, gitHash))
-        return 1;
-    if (!getGitTag(cmd, gitTag))
-        return 1;
+    getGitHash(cmd, gitHash);
+    getGitTag(cmd, gitTag);
 
     pathExe = format("./%s/%s-%s-%s-%s", dirBin, projName, typeBuild.name, gitTag, gitHash);
 
@@ -141,8 +139,8 @@ bool getGitHash(ref NobCmd cmd, ref string buf) {
     string stderrBuf;
     cmd.reset(), cmd.append(["git", "rev-parse", "--short=7", "HEAD"]);
     if (cmd.run(buf, stderrBuf) != 0) {
-        nobLog(LogLevel.Error, "failed to fetch git version details");
-        return false;
+        nobLog(LogLevel.Warning, "failed to fetch git hash, using default value 'unknown'");
+        buf = "unknown";
     }
     buf = buf.strip();
     return true;
@@ -152,8 +150,8 @@ bool getGitTag(ref NobCmd cmd, ref string buf) {
     string stderrBuf;
     cmd.reset(), cmd.append(["git", "describe", "--tags", "--abbrev=0"]);
     if (cmd.run(buf, stderrBuf) != 0) {
-        nobLog(LogLevel.Error, "failed to fetch git version details");
-        return false;
+        nobLog(LogLevel.Warning, "failed to fetch git tag, using default value 'v0.0.0'");
+        buf = "v0.0.0";
     }
     buf = buf.strip();
     return true;
@@ -176,8 +174,8 @@ void printHelp() {
 }
 
 /*
-===============================================================================
-===============================================================================
+   ===============================================================================
+   ===============================================================================
 
    nob.d: Single-file solution for writing build recipes in D.
 
@@ -188,7 +186,7 @@ void printHelp() {
    Last updated: Dec 6, 2026
    Reference: https://github.com/tsoding/nob.h
 
-*/
+ */
 
 enum CompilerKind {
     DMD,
@@ -207,45 +205,45 @@ class Compiler {
         _kind = kind;
     }
 
-public:
+    public:
 
     string[] defaultFlags() const {
         switch (_kind) {
-        case CompilerKind.DMD:
-            return ["-O", "-g", "-w"];
-        case CompilerKind.GDC:
-            return ["-g", "-O2", "-Wall", "-Wextra"];
-        case CompilerKind.LDC:
-            return ["--O2", "-g", "-w"];
-        default:
-            throw new NobCmdException("You forgot to specify the compiler! :(");
+            case CompilerKind.DMD:
+                return ["-O", "-g", "-w"];
+            case CompilerKind.GDC:
+                return ["-g", "-O2", "-Wall", "-Wextra"];
+            case CompilerKind.LDC:
+                return ["--O2", "-g", "-w"];
+            default:
+                throw new NobCmdException("You forgot to specify the compiler! :(");
         }
     }
 
     string outputFileFlag() const {
         switch (_kind) {
-        case CompilerKind.DMD:
-            return "--of=";
-        case CompilerKind.GDC:
-            throw new NobCmdException("Not implemented yet");
-        case CompilerKind.LDC:
-            return "--of=";
-        default:
-            throw new NobCmdException("You forgot to specify the compiler! :(");
+            case CompilerKind.DMD:
+                return "--of=";
+            case CompilerKind.GDC:
+                throw new NobCmdException("Not implemented yet");
+            case CompilerKind.LDC:
+                return "--of=";
+            default:
+                throw new NobCmdException("You forgot to specify the compiler! :(");
         }
 
     }
 
     string name() const {
         switch (_kind) {
-        case CompilerKind.DMD:
-            return "dmd";
-        case CompilerKind.GDC:
-            return "gdc";
-        case CompilerKind.LDC:
-            return "ldc2";
-        default:
-            throw new NobCmdException("You forgot to specify the compiler! :(");
+            case CompilerKind.DMD:
+                return "dmd";
+            case CompilerKind.GDC:
+                return "gdc";
+            case CompilerKind.LDC:
+                return "ldc2";
+            default:
+                throw new NobCmdException("You forgot to specify the compiler! :(");
         }
     }
 }
@@ -267,7 +265,7 @@ final class NobCmd {
         chdir(getcwd());
     }
 
-public:
+    public:
 
     void reset(CompilerKind kind = CompilerKind.None) {
         _cmdBuf = [];
@@ -288,9 +286,9 @@ public:
         Pid pid;
         if (printOutput)
             pid = spawnProcess(_cmdBuf,
-                std.stdio.stdin,
-                std.stdio.stdout,
-            );
+                    std.stdio.stdin,
+                    std.stdio.stdout,
+                    );
         else
             pid = spawnProcess(_cmdBuf,);
         return wait(pid);
@@ -301,8 +299,8 @@ public:
         stdoutBuf = "", stderrBuf = "";
         nobLog(LogLevel.Info, format("running '%s'...", this.asString()));
         auto pipe = pipeProcess(_cmdBuf,
-            Redirect.stdout | Redirect.stderr
-        );
+                Redirect.stdout | Redirect.stderr
+                );
         foreach (line; pipe.stdout.byLine)
             stdoutBuf ~= line.idup;
         foreach (line; pipe.stderr.byLine)
@@ -338,7 +336,7 @@ public:
     void appendDest(string dest) {
         append(format("%s%s", _compiler.outputFileFlag(), dest.strip()));
         nobLog(LogLevel.Info, format("defined output destination '%s'.",
-                dest));
+                    dest));
     }
 
     void output(string _) {
@@ -358,7 +356,7 @@ public:
             try {
                 mkdir(dir);
                 nobLog(LogLevel.Info, format("new directory '%s' was created.",
-                        dir));
+                            dir));
             } catch (Exception e) {
                 return false;
             }
@@ -434,24 +432,24 @@ void rebuildSelf(CompilerKind kind) {
 
 /*
 
-Copyright © 2026 Simon Danielsson
+   Copyright © 2026 Simon Danielsson
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of
-this software and associated documentation files, to deal in the Software
-without restriction, including without limitation the rights to use, copy,
-modify, merge, publish, distribute, sublicense, and/or sell copies of the
-Software, and to permit persons to whom the Software is furnished to do so,
-subject to the following conditions:
+   Permission is hereby granted, free of charge, to any person obtaining a copy of
+   this software and associated documentation files, to deal in the Software
+   without restriction, including without limitation the rights to use, copy,
+   modify, merge, publish, distribute, sublicense, and/or sell copies of the
+   Software, and to permit persons to whom the Software is furnished to do so,
+   subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+   The above copyright notice and this permission notice shall be included in all
+   copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+   THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.
 
-*/
+ */
